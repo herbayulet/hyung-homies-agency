@@ -1,3 +1,11 @@
+<div align="center">
+
+<img src="docs/office.svg" width="900" alt="Kantor virtual agensi: CEO dan direksi, tim tech, tim operasional, pemilik, dan alur dari momen sampai unggahan">
+
+<sub>Kantor virtual agensi: 21 agen mengetik di meja, CEO membawa laporan ke komisaris, klip berjalan sampai disetujui. Animasi ilustrasi, bukan tampilan langsung.</sub>
+
+</div>
+
 # hyung-homies-agency
 
 Plugin Claude Code dan OpenCode untuk menjalankan agensi kecil yang mencari momen menarik dari konten GTA VI berbahasa Inggris, memotongnya jadi klip vertikal, menulis hook dan caption, lalu menyiapkan paket posting. Manusia menyetujui setiap posting.
@@ -6,7 +14,7 @@ Status: pengembangan. Belum ada alur yang teruji di video asli (`ffmpeg` belum d
 
 ## Isi
 
-- `agents/`: 17 peran (4 direktur, 2 tech, 11 operasional). Format Claude Code, akan dikonversi untuk OpenCode.
+- `agents/`: 21 peran. Format Claude Code, akan dikonversi untuk OpenCode.
 - `skills/agency`: urutan kerja semua peran. `skills/rapat`: rapat pagi, mingguan, per bagian. `skills/post-pack`: hook, caption, SEO, skor.
 - `scripts/postcheck.py`: pemeriksa tulisan (tanda pisah panjang, kata kosong AI, klaim terlarang). `biaya.py`: buku biaya dan batas harian. `scoreboard.py`: catatan views.
 - `scripts/moments.py --mood funny|awkward|thriller`: pencari momen dengan tag mood berbasis kata kunci (bahasa Inggris).
