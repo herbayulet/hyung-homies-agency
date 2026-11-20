@@ -27,6 +27,8 @@ Kamu pemanggil. Tiap peran dijalankan sebagai subagen lewat tool Agent, dengan n
 
 ## Aturan pemanggil
 
+- Serah terima antar subagen, gerbang QC, dan eskalasi memakai format di `references/serah-terima.md`. Sertakan path berkas itu saat memanggil `video-editor`, `copywriter`, `seo-specialist`, `creative-director`, dan `qa-engineer`.
+
 - Beri tiap subagen `<id>` job dan path folder halaman klien. Subagen tidak melihat percakapan ini.
 - Subagen menulis hasil ke `jobs/<id>/agency/`. Kamu membaca berkasnya, bukan menyalin ulang isinya ke percakapan.
 - Kalau `creator-relations` atau `creative-director` memveto, hentikan klip itu. Jangan mencari jalan memutar.
