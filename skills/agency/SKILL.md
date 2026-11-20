@@ -19,7 +19,7 @@ Kamu pemanggil. Tiap peran dijalankan sebagai subagen lewat tool Agent, dengan n
 2. `producer`: siapkan `jobs/<id>/agency/`, jalankan `trends.py` dan `streams.py` dengan kueri bahasa Inggris.
 3. Paralel, satu pesan dengan tiga panggilan Agent: `brand-strategist`, `creator-relations`, `data-analyst` (hanya kalau `scoreboard.csv` ada isinya).
 4. `video-editor`: `moments.py --mood ...` pada video dengan status hak bukan `TAHAN`, pilih momen, potong dengan hook sementara.
-5. Paralel: `copywriter` lalu `seo-specialist` (SEO membaca hook dan caption, jadi berurutan). `data-analyst` memberi skor kandidat pada langkah yang sama dengan copywriter.
+5. Paralel: `copywriter` lalu `seo-specialist` (SEO membaca hook dan caption, jadi berurutan). `data-analyst` memberi skor kandidat pada langkah yang sama dengan copywriter, lalu menulis bagian `Skenario` (lihat `post-pack`) sebelum `account-director` memutuskan.
 6. `video-editor` memotong ulang dengan hook final.
 7. `creative-director`: QC, `postcheck.py`, maksimal dua putaran perbaikan.
 8. `social-media-specialist`: jadwal per platform.

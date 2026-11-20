@@ -39,6 +39,20 @@ Gerbang, bukan poin: status hak. Klip `TAHAN` tidak diberi skor dan tidak dipost
 
 Pita keputusan: 75 ke atas posting lebih dulu. 55 sampai 74 uji dengan hook lain. Di bawah 55 lewatkan.
 
+## Skenario sebelum posting
+
+Untuk klip berskor 55 ke atas, `data-analyst` menambahkan bagian `Skenario` di `skor.md`:
+
+```
+Skenario
+Rendah: <pemicu: dua komponen rubrik terlemah dan faktor luar seperti waktu posting>
+Dasar: <skor dan keyakinan dari rubrik>
+Tinggi: <pemicu: dua komponen terkuat dan kecocokan dengan kampanye>
+Angka: <keluaran prediksi.py apa adanya>
+```
+
+Pemicu ditulis dari rubrik di atas. Angka (sebaran views 72 jam, estimasi bayaran, peluang menutup biaya) hanya dari `scripts/prediksi.py`, yang membaca `scoreboard.csv`. Di bawah 20 posting selesai hasilnya `[BELUM ADA DATA]`, dan skenario tetap berupa pemicu tanpa angka. Tarif dan biaya hanya angka yang tercatat. Estimasi bayaran bukan pendapatan: pendapatan hanya yang berstatus `paid`.
+
 ## Batas kejujuran
 
 Skor ini memberi urutan prioritas dan alasan. Skor tinggi tidak menjamin views. Setelah 20 posting dengan angka 72 jam di `scoreboard.csv`, `data-analyst` membandingkan skor dengan hasil nyata dan mengusulkan bobot baru. Sebelum itu bobot adalah tebakan terdidik.
