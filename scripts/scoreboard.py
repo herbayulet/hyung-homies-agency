@@ -76,24 +76,28 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", nargs="?", choices=["add", "views", "report"])
     ap.add_argument("--file", default="scoreboard.csv"); ap.add_argument("--post-id"); ap.add_argument("--platform")
-    ap.add_argument("--score"); ap.add_argument("--hours", type=int, choices=[12, 24, 72]); ap.add_argument("--views")
+    ap.add_argument("--score", type=float); ap.add_argument("--hours", type=int, choices=[12, 24, 72]); ap.add_argument("--views", type=int)
     ap.add_argument("--date", default=date.today().isoformat()); ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
+    if a.score is not None and not 0 <= a.score <= 100:
+        ap.error("--score harus 0 sampai 100")
+    if a.views is not None and a.views < 0:
+        ap.error("--views tidak boleh negatif")
     rows = read(a.file)
     if a.cmd == "add":
         if not (a.post_id and a.platform):
             ap.error("add needs --post-id and --platform")
         if find(rows, a.post_id, a.platform):
             ap.error("already exists")
-        rows.append({"post_id": a.post_id, "date": a.date, "platform": a.platform, "score": a.score or ""})
+        rows.append({"post_id": a.post_id, "date": a.date, "platform": a.platform, "score": "" if a.score is None else f"{a.score:g}"})
         write(a.file, rows); print("ok")
     elif a.cmd == "views":
         r = find(rows, a.post_id or "", a.platform or "")
-        if not (r and a.hours and a.views):
+        if not (r and a.hours and a.views is not None):
             ap.error("views needs an existing post, --hours and --views")
-        r[f"views_{a.hours}h"] = a.views
+        r[f"views_{a.hours}h"] = str(a.views)
         write(a.file, rows); print("ok")
     elif a.cmd == "report":
         print(report(rows))

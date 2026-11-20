@@ -1,18 +1,21 @@
-"""Analisis sebelum posting: sebaran hasil nyata klip dengan skor serupa, dan peluang balik modal.
+"""Analisis sebelum posting: sebaran hasil nyata posting dengan skor serupa, dan seberapa sering bayarannya menutup biaya.
 
 usage: python prediksi.py --score 78 [--rate-per-1k 0.5] [--biaya-per-klip 0.3] [--file scoreboard.csv]
        python prediksi.py --selftest
 Semua angka berasal dari scoreboard.csv (views 72 jam yang diketik manusia) dan tarif yang kamu beri.
 Di bawah MIN_POSTS posting selesai, skrip menolak memberi angka: "[BELUM ADA DATA]".
-Hasilnya sebaran masa lalu, bukan janji. Pendapatan baru nyata kalau berstatus paid di payouts.csv.
+Hasilnya gambaran posting masa lalu, bukan ramalan posting berikutnya. Pendapatan nyata hanya yang berstatus paid.
 """
-import argparse, sys
+import argparse, math, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scoreboard import MIN_POSTS, read  # noqa: E402
 
-BAND, MIN_BAND, Z80 = 10, 8, 1.2816
+BAND, Z80 = 10, 1.2816
+LIMITS = ("Batas data: hanya klip yang sudah diposting (klip skor rendah yang tidak diposting tidak ada di sini), "
+          "views diketik manusia sehingga posting yang tidak dicatat hilang, dan semua platform serta jenis konten dicampur. "
+          "Kemungkinan besar hasilnya lebih optimistis daripada kenyataan.")
 
 
 def quantile(xs, q):
@@ -32,30 +35,49 @@ def wilson(hits, n, z=Z80):
     return max(0.0, mid - half), min(1.0, mid + half)
 
 
+def valid_rows(rows):
+    """(skor, views) dari baris yang skornya angka 0..100 dan views-nya bilangan bulat tanpa pemisah. Sisanya dihitung dilewati."""
+    ok, skipped = [], 0
+    for r in rows:
+        s, v = (r.get("score") or "").strip(), (r.get("views_72h") or "").strip()
+        if not s and not v:
+            continue  # belum selesai, bukan data rusak
+        try:
+            sc = float(s)
+        except ValueError:
+            sc = math.nan
+        if re.fullmatch(r"\d+", v) and math.isfinite(sc) and 0 <= sc <= 100:
+            ok.append((sc, float(v)))
+        elif s and v:
+            skipped += 1
+    return ok, skipped
+
+
 def analyze(rows, score, rate=None, cost=None):
-    done = [(float(r["score"]), float(r["views_72h"])) for r in rows if r.get("score") and r.get("views_72h")]
+    done, skipped = valid_rows(rows)
+    note = [f"{skipped} baris dilewati: skor bukan angka 0 sampai 100 atau views bukan bilangan bulat (contoh salah: 1.500, 1,5k)."] if skipped else []
     if len(done) < MIN_POSTS:
-        return [f"[BELUM ADA DATA] {len(done)} posting punya views 72 jam, butuh {MIN_POSTS}. Tidak ada angka views, peluang, atau uang."]
+        return note + [f"[BELUM ADA DATA] {len(done)} posting punya views 72 jam yang sah, butuh {MIN_POSTS}. Tidak ada angka views, peluang, atau uang."]
     near = [v for s, v in done if abs(s - score) <= BAND]
-    out = []
-    if len(near) >= MIN_BAND:
+    if len(near) >= MIN_POSTS:
         views, basis = near, f"{len(near)} posting dengan skor {score - BAND:g} sampai {score + BAND:g}"
     else:
-        views, basis = [v for _, v in done], f"semua {len(done)} posting (pita skor hanya {len(near)} posting, kurang dari {MIN_BAND})"
-    out.append(f"Dasar: {basis}.")
-    out.append(f"Views 72 jam, sebaran masa lalu: rendah {quantile(views, .25):,.0f} | tengah {quantile(views, .5):,.0f} | tinggi {quantile(views, .75):,.0f} (kuartil 1, median, kuartil 3).")
+        views, basis = [v for _, v in done], f"semua {len(done)} posting (hanya {len(near)} posting berskor {score - BAND:g} sampai {score + BAND:g}, kurang dari {MIN_POSTS})"
+    out = note + [f"Dasar: {basis}."]
+    out.append(f"Views 72 jam pada posting-posting itu: seperempat terendah di bawah {quantile(views, .25):,.0f}, tengah {quantile(views, .5):,.0f}, seperempat tertinggi di atas {quantile(views, .75):,.0f}. Ini sebaran masa lalu, bukan harapan.")
     if rate is None:
-        out.append("Uang: tarif kampanye belum diisi, tidak ada angka uang.")
+        out.append("Uang: tarif per 1000 views belum diisi, tidak ada angka uang.")
+        out.append(LIMITS)
         return out
     rev = [v / 1000 * rate for v in views]
-    out.append(f"Estimasi bayaran dari tarif {rate:g} per 1000 views: rendah {quantile(rev, .25):,.2f} | tengah {quantile(rev, .5):,.2f} | tinggi {quantile(rev, .75):,.2f}.")
+    out.append(f"Jika tarif {rate:g} per 1000 views dipakai pada views itu: bayaran {quantile(rev, .25):,.2f} (seperempat terendah), {quantile(rev, .5):,.2f} (tengah), {quantile(rev, .75):,.2f} (seperempat tertinggi). Estimasi, bukan pendapatan.")
     if cost is None:
-        out.append("Peluang balik modal: biaya per klip belum diisi.")
+        out.append("Menutup biaya: biaya per klip belum diisi.")
     else:
         hit = sum(r >= cost for r in rev)
         lo, hi = wilson(hit, len(rev))
-        out.append(f"Peluang bayaran menutup biaya {cost:g}: {hit}/{len(rev)} posting serupa menutup. Rentang keyakinan 80%: {lo:.0%} sampai {hi:.0%}.")
-    out.append("Ini sebaran masa lalu, bukan janji. Pendapatan nyata hanya yang berstatus paid.")
+        out.append(f"Dari {len(rev)} posting serupa, {hit} bayarannya menutup biaya {cost:g}. Rentang keyakinan 80% untuk proporsi posting seperti itu: {lo:.0%} sampai {hi:.0%}. Bukan peluang posting berikutnya.")
+    out.append(LIMITS)
     return out
 
 
@@ -64,12 +86,17 @@ def selftest():
     lo, hi = wilson(5, 10)
     assert 0 < lo < 0.5 < hi < 1 and wilson(0, 5)[0] < 1e-9 and wilson(5, 5)[1] > 1 - 1e-9 and wilson(0, 5)[1] > 0.1
     assert "BELUM ADA DATA" in analyze([{"score": "70", "views_72h": "9"}], 70)[0]
-    rows = [{"score": str(40 + i * 2), "views_72h": str(1000 * (i + 1))} for i in range(30)]
-    out = analyze(rows, 70, 1.0, 10.0)
-    assert out[0].startswith("Dasar: ") and "tengah" in out[1]
-    assert "Peluang bayaran menutup biaya 10" in out[3]
-    assert "tarif kampanye belum diisi" in analyze(rows, 70)[2]
-    assert "semua 30 posting" in analyze(rows, 5)[0]
+    bad = [{"score": "70", "views_72h": v} for v in ("1.500", "1,500", "1.2k", "nan", "-5", "inf")]
+    ok, skipped = valid_rows(bad)
+    assert ok == [] and skipped == 6
+    assert valid_rows([{"score": "nan", "views_72h": "5"}, {"score": "101", "views_72h": "5"}, {"score": "", "views_72h": ""}]) == ([], 2)
+    rows = [{"score": str(30 + i), "views_72h": str(1000 * (i + 1))} for i in range(40)]
+    out = analyze(rows, 35, 1.0, 10.0)
+    assert out[0].startswith("Dasar: semua 40") and "tengah" in out[1] and "Dari 40 posting serupa" in out[3] and out[-1] == LIMITS
+    rows2 = [{"score": "70", "views_72h": str(100 * (i + 1))} for i in range(25)]
+    assert analyze(rows2, 72)[0].startswith("Dasar: 25 posting dengan skor 62 sampai 82")
+    assert "tarif per 1000 views belum diisi" in analyze(rows, 70)[2]
+    assert analyze(rows + [{"score": "50", "views_72h": "1.500"}], 70)[0].startswith("1 baris dilewati")
     print("prediksi selftest ok")
 
 
@@ -81,8 +108,13 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         return selftest()
-    if a.score is None:
-        ap.error("--score wajib")
+    if a.score is None or not (math.isfinite(a.score) and 0 <= a.score <= 100):
+        ap.error("--score wajib dan harus angka 0 sampai 100")
+    for name, v in (("--rate-per-1k", a.rate_per_1k), ("--biaya-per-klip", a.biaya_per_klip)):
+        if v is not None and not (math.isfinite(v) and v > 0):
+            ap.error(f"{name} harus angka lebih dari 0")
+    if not Path(a.file).exists():
+        ap.error(f"berkas {a.file} tidak ada: jalankan dari folder halaman klien atau beri --file")
     print("\n".join(analyze(read(a.file), a.score, a.rate_per_1k, a.biaya_per_klip)))
 
 
