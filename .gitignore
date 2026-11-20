@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+jobs/
+test/
+*.mp4
+*.wav
+*.ts
+!docs/*.mp4
+
+# agensi
+biaya.csv
+scoreboard.csv
+payouts.csv
+.env
+.env.*
+*.env
+node_modules/
+deploy/*.secret

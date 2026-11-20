@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Git pre-push hook: agents may push only auto/* branches, and only if the gate passes.
+# Install: cp deploy/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
+# ponytail: local guard only. Deploy keys cannot restrict branches on GitHub's side.
+set -u
+while read -r local_ref local_sha remote_ref remote_sha; do
+  branch="${remote_ref#refs/heads/}"
+  if [ "${AGENCY_HUMAN_PUSH:-0}" != "1" ] && [[ "$branch" != auto/* ]]; then
+    echo "pre-push: only auto/* branches may be pushed by agents (got '$branch'). Owner: AGENCY_HUMAN_PUSH=1 git push" >&2
+    exit 1
+  fi
+done
+python3 -I "$(git rev-parse --show-toplevel)/scripts/gerbang.py" --repo "$(git rev-parse --show-toplevel)" || {
+  echo "pre-push: gerbang.py failed, push blocked" >&2; exit 1; }
