@@ -7,6 +7,12 @@ description: Menjalankan seluruh agensi klip GTA 6 (10 agen) dari brief sampai p
 
 Kamu pemanggil. Tiap peran dijalankan sebagai subagen lewat tool Agent, dengan nama dari folder `agents/`. Baca `references/aturan-agensi.md` sekali supaya tahu batasnya.
 
+## Laporan harian
+
+- Sebelum kerja: `python3 scripts/laporan.py mulai --rencana "tugas 1; tugas 2"`. Exit 1 berarti batas biaya tercapai: berhenti, jangan kerjakan apa pun hari itu.
+- Setelah kerja: `python3 scripts/laporan.py selesai --hasil "..." --belum "..."`. Catat biaya hari itu lebih dulu dengan `biaya.py add`.
+- Tanpa dua laporan itu hari kerja dianggap belum selesai.
+
 ## Urutan
 
 1. `account-manager`: brief, maksimal 4 pertanyaan ke user dalam satu pesan. Tunggu jawaban.
