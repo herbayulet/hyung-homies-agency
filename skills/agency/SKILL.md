@@ -31,9 +31,9 @@ Kamu pemanggil. Tiap peran dijalankan sebagai subagen lewat tool Agent, dengan n
 
 - Beri tiap subagen `<id>` job dan path folder halaman klien. Subagen tidak melihat percakapan ini.
 - Subagen menulis hasil ke `jobs/<id>/agency/`. Kamu membaca berkasnya, bukan menyalin ulang isinya ke percakapan.
-- Kalau `creator-relations` atau `creative-director` memveto, hentikan klip itu. Jangan mencari jalan memutar.
+- Kalau `creator-relations` atau `creative-director` memveto (`TOLAK` di gerbang QC juga veto), hentikan klip itu. Jangan mencari jalan memutar. Perbaikan lewat putaran umpan balik di `serah-terima.md` bukan jalan memutar, dan eskalasi tidak mencabut veto.
 - Langkah berisiko (unduh video, jalankan skrip pada video orang) tetap jalan di lingkungan terpisah dan setelah user setuju di langkah 1.
 - Tidak ada upload. Akhiri dengan paket dan minta user menyetujui.
 - Laporan ke user dalam bahasa Indonesia, maksimal 15 baris. Teks yang akan diposting tetap bahasa Inggris.
 
-- Perubahan strategi, hasil analisis, dan keputusan penting dikirim ke pemilik lewat `telegram_bot.py kirim` (jenis: strategi, analisis, status). Isi yang mirip rahasia ditolak otomatis.
+- Perubahan strategi, hasil analisis, dan keputusan penting dikirim ke pemilik lewat `telegram_bot.py kirim` (jenis: strategi, analisis, status; eskalasi memakai status). Isi yang mirip rahasia ditolak otomatis.

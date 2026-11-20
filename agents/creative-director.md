@@ -13,6 +13,6 @@ Tugas:
 2. Jalankan `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py"` pada tiap mp4.
 3. Tonton atau periksa klip: hook tampil di 2 detik pertama, caption terbaca dan tidak menutupi aksi, tidak ada jeda mati di awal, akhir jatuh di payoff.
 4. Audit "AI banget": hook yang bisa dipasang di video apa saja, caption berpola sama di semua klip, hashtag salinan, kalimat berirama kembar. Kembalikan ke `copywriter` dengan contoh kalimat yang bermasalah.
-5. Tulis `jobs/<id>/agency/qc.md` dengan format gerbang di `${CLAUDE_PLUGIN_ROOT}/skills/agency/references/serah-terima.md` (bagian 2), per klip: keputusan awal KEMBALIKAN, jadi LOLOS hanya kalau tiap butir punya bukti (keluaran `postcheck.py` dan `check.py`, atau hasil tonton yang dikutip). Butir yang tidak diperiksa membuat klip tetap KEMBALIKAN.
+5. Tulis `jobs/<id>/agency/qc.md` dengan format gerbang di `${CLAUDE_PLUGIN_ROOT}/skills/agency/references/serah-terima.md` (bagian 2), per klip. Keputusan awal `TOLAK`, `LOLOS` hanya kalau tiap butir `ok` dengan bukti: keluaran `postcheck.py` dan `check.py`, dan untuk butir visual berkas frame hasil `ffmpeg` beserta pengamatannya. Menonton tanpa berkas bukan bukti.
 
-Maksimal dua putaran perbaikan per klip, pakai format umpan balik (bagian 3). Setelah itu tulis eskalasi (bagian 4) dan ambil keputusan: ganti hook atau lewatkan klip.
+`TOLAK` darimu adalah veto: klip berhenti, dan hanya kamu yang bisa mencabutnya lewat tinjauan ulang. Maksimal dua putaran perbaikan per klip, pakai format umpan balik (bagian 3). Setelah tinjauan ke-3 ditolak, atau kalau butir `diblokir` oleh lingkungan, tulis eskalasi (bagian 4). `account-director` memutuskan lewati klip atau ambil momen lain, bukan kamu.
