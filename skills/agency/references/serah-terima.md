@@ -19,17 +19,18 @@ Tulis "belum teruji" apa adanya. "Tidak ada" padahal ada yang terlewat dihitung 
 
 ## 2. Gerbang yang menolak secara default
 
-Berlaku untuk `qa-engineer` dan `creative-director`. Keputusan hanya dua: `LOLOS` atau `TOLAK`. Awalnya selalu `TOLAK`.
+Berlaku untuk `qa-engineer`, `creative-director`, `code-reviewer`, dan `security-engineer`. Keputusan hanya dua: `LOLOS` atau `TOLAK`. Awalnya selalu `TOLAK`.
 
 ```
+Klip atau usulan: <id klip atau slug>
 Keputusan: LOLOS | TOLAK
 Butir: <standar> -> <bukti> -> ok | gagal | tidak diperiksa | diblokir
 ```
 
 - `LOLOS` hanya kalau semua butir `ok`, masing-masing dengan bukti.
-- Bukti: keluaran perintah, atau isi berkas yang dikutip. Butir visual (hook tampil, caption tidak menutupi aksi) dibuktikan dengan berkas: ekstrak frame, misalnya `ffmpeg -i klip.mp4 -vf fps=1 jobs/<id>/agency/qc-frames/%02d.png`, lalu satu kalimat pengamatan per frame dengan nama berkasnya. Tanpa berkas, butir itu `tidak diperiksa`.
+- Bukti: keluaran perintah, atau isi berkas yang dikutip. Butir visual (hook tampil, caption tidak menutupi aksi) dibuktikan dengan berkas: ekstrak frame, misalnya `ffmpeg -i klip.mp4 -vf fps=1 jobs/<id>/agency/qc-frames/<klip>/%02d.png`, lalu satu kalimat pengamatan per frame dengan nama berkasnya. Tanpa berkas, butir itu `tidak diperiksa`.
 - `tidak diperiksa`: keputusan tetap `TOLAK`, dan penyerah menjalankan yang kurang pada putaran berikutnya.
-- `diblokir`: butir tidak bisa dijalankan karena lingkungan, misalnya `ffmpeg` belum terpasang. Keputusan `TOLAK`, tidak dihitung sebagai tinjauan, dan tidak ada putaran perbaikan karena kodenya bukan sumber masalah. Langsung eskalasi ke pemilik (bagian 4).
+- `diblokir`: butir tidak bisa dijalankan karena lingkungan, misalnya `ffmpeg` belum terpasang. Alat yang hilang selalu `diblokir`, bukan `tidak diperiksa`. Keputusan `TOLAK`, tidak dihitung sebagai tinjauan, dan tidak ada putaran perbaikan karena kodenya bukan sumber masalah. Langsung eskalasi ke pemilik (bagian 4). Setelah pemilik menyatakan alat siap, pemanggil meminta penjaga yang sama meninjau ulang dari tinjauan 1.
 - `TOLAK` adalah veto. Tidak ada yang menimpanya, termasuk `account-director` dan `cto`. Veto hanya hilang kalau penyerah memperbaiki dan penjaga yang sama meninjau ulang lalu menulis `LOLOS`.
 - Penjaga tidak memperbaiki pekerjaan yang ditolaknya. Ia menulis penyebab, penyerah yang memperbaiki.
 
@@ -55,6 +56,6 @@ Opsi: <dari daftar di bawah>
 Rekomendasi: <satu opsi dan alasannya>
 ```
 
-- Klip, pemutus `account-director`: lewati klip, atau ambil momen lain sebagai job baru dari langkah 4 urutan kerja. Keputusan ini tidak mencabut veto klip yang ditolak.
-- Kode, pemutus `cto`: tinggalkan usulan, atau `code-engineer` membuat usulan baru dengan pendekatan lain di cabang baru. `cto` tidak menimpa veto `security-engineer`, `code-reviewer`, atau `qa-engineer`.
+- Klip, pemutus `account-director`: lewati klip, atau ambil momen lain sebagai job baru dari langkah 4 urutan kerja. Momen lain hanya boleh kalau penyebab `TOLAK` bukan hak atau izin sumber (veto `creator-relations` berlaku untuk seluruh sumber), rentang waktunya tidak tumpang tindih dengan klip yang ditolak, dan paling banyak satu job pengganti per klip asal. Job pengganti punya gerbang sendiri dari tinjauan 1. Keputusan ini tidak mencabut veto klip yang ditolak.
+- Kode, pemutus `cto`: tinggalkan usulan, atau `code-engineer` membuat satu usulan pengganti dengan pendekatan lain di cabang baru. Pengganti kedua untuk slug yang sama perlu persetujuan pemilik. `cto` tidak menimpa veto `security-engineer`, `code-reviewer`, atau `qa-engineer`.
 - Ke pemilik, untuk `diblokir` oleh lingkungan dan untuk keputusan yang menyangkut uang, biaya, atau aturan keras: `python3 scripts/telegram_bot.py kirim --jenis status --judul "..." --berkas <berkas eskalasi>`.
