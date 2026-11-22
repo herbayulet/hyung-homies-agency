@@ -23,9 +23,15 @@ def agent_ids():
 def compute(events, ids, now, ttl=TTL):
     last = {}
     for e in events:
-        if e.get("agent") in ids and e.get("state") in STATES:
+        if isinstance(e, dict) and e.get("agent") in ids and e.get("state") in STATES:
             last[e["agent"]] = e
-    return {i: bool(i in last and last[i]["state"] == "start" and now - float(last[i]["t"]) < ttl) for i in ids}
+
+    def working(e):
+        try:
+            return e["state"] == "start" and 0 <= now - float(e["t"]) < ttl  # future t (clock jump) is not working
+        except (KeyError, TypeError, ValueError):
+            return False  # malformed event must not break the office
+    return {i: i in last and working(last[i]) for i in ids}
 
 
 def read_events(path):
@@ -41,6 +47,7 @@ def read_events(path):
     return out
 
 
+# ponytail: re-reads the whole file on each request; cache by mtime or read the tail if it grows large
 def status(path):
     return compute(read_events(path), agent_ids(), time.time())
 
@@ -55,6 +62,9 @@ def serve(path, port):
             super().__init__(*a, directory=str(dist), **k)
 
         def do_GET(self):
+            if self.headers.get("Host", "") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
+                self.send_error(403)  # blocks DNS rebinding: a web page cannot read status via another hostname
+                return
             if self.path.split("?")[0] == "/status.json":
                 body = json.dumps(status(path)).encode()
                 self.send_response(200)
@@ -78,6 +88,8 @@ def selftest():
           {"t": 100, "agent": "c", "state": "oops"}]
     assert compute(ev, ids, 200) == {"a": True, "b": False, "c": False}
     assert compute(ev, ids, 100 + TTL + 1)["a"] is False, "stale start must expire"
+    bad = [None, [], {"agent": "a", "state": "start"}, {"agent": "b", "state": "start", "t": "x"}, {"agent": "c", "state": "start", "t": 999}]
+    assert compute(bad, ids, 100) == {"a": False, "b": False, "c": False}, "malformed or future events are idle"
     assert compute([], ids, 0) == {"a": False, "b": False, "c": False}
     assert "ceo" in agent_ids()
     print("kantor selftest ok")
