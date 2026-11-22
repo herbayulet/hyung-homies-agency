@@ -21,7 +21,10 @@ def read(path):
     if not p.exists():
         return []
     with p.open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        rows = list(csv.DictReader(f))
+    for r in rows:  # legacy rows and hand edits ("Klip ") normalise to a valid jenis
+        r["jenis"] = (r.get("jenis") or "klip").strip().lower()
+    return rows
 
 
 def write(path, rows):

@@ -31,7 +31,7 @@ Selesai dan teruji: struktur 21 agen dan skill (`claude plugin validate` lulus),
 
 Belum teruji: `moments.py --mood` dan `cut.py` (`ffmpeg` belum terpasang), jalur jaringan dan tombol bot Telegram, apakah nama peran agen tampil di kantor virtual.
 
-Selesai 2026-11-22: `scripts/opencode_agents.py` (agen ke `.opencode/agents/`, diuji `opencode agent list`, model belum diisi).
+Selesai 2026-11-22: `scripts/opencode_agents.py` (agen ke `.opencode/agents/`, dimuat `opencode agent list` dan izin tampil benar, belum dicoba menjalankan agen, model belum diisi).
 
 Belum ada: penjadwal pemicu bangun 24 jam, pembaca performa YouTube/Facebook, server (VPS).
 
