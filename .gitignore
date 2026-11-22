@@ -16,3 +16,4 @@ payouts.csv
 *.env
 node_modules/
 deploy/*.secret
+.opencode/
