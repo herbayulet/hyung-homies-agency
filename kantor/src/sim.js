@@ -1,4 +1,4 @@
-// Simulasi tahap 1: kerja acak tiap agen dan CEO bolak-balik ke komisaris. Murni, tanpa DOM.
+// Tahap 1: simulasi acak. Tahap 2: status kerja nyata lewat step(sim, dt, live). Gerak CEO tetap simulasi. Murni, tanpa DOM.
 import { AGENTS, CEO_PATH } from "./agents.js";
 
 export function rng(seed) {
@@ -47,8 +47,13 @@ export function makeSim(seed = 1) {
   return { t: 0, r, agents };
 }
 
-export function step(sim, dt) {
+// live = {agentId: bool} dari /status.json. Kalau ada, status kerja nyata menggantikan acak.
+export function step(sim, dt, live = null) {
   sim.t += dt;
+  if (live) {
+    for (const [id, s] of Object.entries(sim.agents)) s.work = !!live[id];
+    return;
+  }
   for (const s of Object.values(sim.agents)) {
     if (sim.t >= s.until) {
       s.work = !s.work;
