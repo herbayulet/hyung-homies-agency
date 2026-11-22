@@ -1,6 +1,6 @@
 """Record views into scoreboard.csv and compare with the post-pack score.
 
-usage: python scoreboard.py add --post-id X --platform tiktok --score 72 [--date ...]
+usage: python scoreboard.py add --post-id X --platform tiktok --score 72 [--jenis klip|brand] [--date ...]
        python scoreboard.py views --post-id X --platform tiktok --hours 24 --views 1500
        python scoreboard.py report
        python scoreboard.py --selftest
@@ -12,7 +12,8 @@ from datetime import date
 from pathlib import Path
 
 MIN_POSTS = 20
-COLS = ["post_id", "date", "platform", "score", "views_12h", "views_24h", "views_72h"]
+COLS = ["post_id", "date", "platform", "score", "views_12h", "views_24h", "views_72h", "jenis"]
+JENIS = ["klip", "brand"]  # klip = clip of a creator, brand = own brand content; old rows without it count as klip
 
 
 def read(path):
@@ -20,7 +21,10 @@ def read(path):
     if not p.exists():
         return []
     with p.open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        rows = list(csv.DictReader(f))
+    for r in rows:  # legacy rows and hand edits ("Klip ") normalise to a valid jenis
+        r["jenis"] = (r.get("jenis") or "klip").strip().lower()
+    return rows
 
 
 def write(path, rows):
@@ -55,7 +59,8 @@ def spearman(xs, ys):
 
 
 def report(rows):
-    done = [r for r in rows if r.get("views_72h") and r.get("score")]
+    # the rubric scores clips only, brand posts would skew the correlation
+    done = [r for r in rows if r.get("views_72h") and r.get("score") and (r.get("jenis") or "klip") == "klip"]
     if len(done) < MIN_POSTS:
         return f"{len(done)} posts with 72h views, need {MIN_POSTS}: sample too small to judge the rubric"
     rho = spearman([float(r["score"]) for r in done], [float(r["views_72h"]) for r in done])
@@ -69,6 +74,8 @@ def selftest():
     assert "too small" in report([{"views_72h": "5", "score": "50"}])
     rows = [{"post_id": str(i), "score": str(i), "views_72h": str(i * 10)} for i in range(25)]
     assert "1.00" in report(rows)
+    mixed = rows + [{"post_id": "b", "score": "1", "views_72h": "999999", "jenis": "brand"}]
+    assert report(mixed) == report(rows)  # brand rows ignored
     print("scoreboard selftest ok")
 
 
@@ -76,24 +83,28 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", nargs="?", choices=["add", "views", "report"])
     ap.add_argument("--file", default="scoreboard.csv"); ap.add_argument("--post-id"); ap.add_argument("--platform")
-    ap.add_argument("--score"); ap.add_argument("--hours", type=int, choices=[12, 24, 72]); ap.add_argument("--views")
+    ap.add_argument("--score", type=float); ap.add_argument("--jenis", choices=JENIS, default="klip"); ap.add_argument("--hours", type=int, choices=[12, 24, 72]); ap.add_argument("--views", type=int)
     ap.add_argument("--date", default=date.today().isoformat()); ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
+    if a.score is not None and not 0 <= a.score <= 100:
+        ap.error("--score harus 0 sampai 100")
+    if a.views is not None and a.views < 0:
+        ap.error("--views tidak boleh negatif")
     rows = read(a.file)
     if a.cmd == "add":
         if not (a.post_id and a.platform):
             ap.error("add needs --post-id and --platform")
         if find(rows, a.post_id, a.platform):
             ap.error("already exists")
-        rows.append({"post_id": a.post_id, "date": a.date, "platform": a.platform, "score": a.score or ""})
+        rows.append({"post_id": a.post_id, "date": a.date, "platform": a.platform, "score": "" if a.score is None else f"{a.score:g}", "jenis": a.jenis})
         write(a.file, rows); print("ok")
     elif a.cmd == "views":
         r = find(rows, a.post_id or "", a.platform or "")
-        if not (r and a.hours and a.views):
+        if not (r and a.hours and a.views is not None):
             ap.error("views needs an existing post, --hours and --views")
-        r[f"views_{a.hours}h"] = a.views
+        r[f"views_{a.hours}h"] = str(a.views)
         write(a.file, rows); print("ok")
     elif a.cmd == "report":
         print(report(rows))

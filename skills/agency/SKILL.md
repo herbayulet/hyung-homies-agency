@@ -19,7 +19,7 @@ Kamu pemanggil. Tiap peran dijalankan sebagai subagen lewat tool Agent, dengan n
 2. `producer`: siapkan `jobs/<id>/agency/`, jalankan `trends.py` dan `streams.py` dengan kueri bahasa Inggris.
 3. Paralel, satu pesan dengan tiga panggilan Agent: `brand-strategist`, `creator-relations`, `data-analyst` (hanya kalau `scoreboard.csv` ada isinya).
 4. `video-editor`: `moments.py --mood ...` pada video dengan status hak bukan `TAHAN`, pilih momen, potong dengan hook sementara.
-5. Paralel: `copywriter` lalu `seo-specialist` (SEO membaca hook dan caption, jadi berurutan). `data-analyst` memberi skor kandidat pada langkah yang sama dengan copywriter.
+5. Paralel: `copywriter` lalu `seo-specialist` (SEO membaca hook dan caption, jadi berurutan). `data-analyst` memberi skor kandidat pada langkah yang sama dengan copywriter, lalu menulis bagian `Skenario` (lihat `post-pack`) sebelum `account-director` memutuskan.
 6. `video-editor` memotong ulang dengan hook final.
 7. `creative-director`: QC, `postcheck.py`, maksimal dua putaran perbaikan.
 8. `social-media-specialist`: jadwal per platform.
@@ -27,11 +27,13 @@ Kamu pemanggil. Tiap peran dijalankan sebagai subagen lewat tool Agent, dengan n
 
 ## Aturan pemanggil
 
+- Serah terima antar subagen, gerbang QC, dan eskalasi memakai format di `references/serah-terima.md`. Sertakan path berkas itu saat memanggil `video-editor`, `copywriter`, `seo-specialist`, `creative-director`, dan `qa-engineer`.
+
 - Beri tiap subagen `<id>` job dan path folder halaman klien. Subagen tidak melihat percakapan ini.
 - Subagen menulis hasil ke `jobs/<id>/agency/`. Kamu membaca berkasnya, bukan menyalin ulang isinya ke percakapan.
-- Kalau `creator-relations` atau `creative-director` memveto, hentikan klip itu. Jangan mencari jalan memutar.
+- Kalau `creator-relations` atau `creative-director` memveto (`TOLAK` di gerbang QC juga veto), hentikan klip itu. Jangan mencari jalan memutar. Perbaikan lewat putaran umpan balik di `serah-terima.md` bukan jalan memutar, dan eskalasi tidak mencabut veto.
 - Langkah berisiko (unduh video, jalankan skrip pada video orang) tetap jalan di lingkungan terpisah dan setelah user setuju di langkah 1.
 - Tidak ada upload. Akhiri dengan paket dan minta user menyetujui.
 - Laporan ke user dalam bahasa Indonesia, maksimal 15 baris. Teks yang akan diposting tetap bahasa Inggris.
 
-- Perubahan strategi, hasil analisis, dan keputusan penting dikirim ke pemilik lewat `telegram_bot.py kirim` (jenis: strategi, analisis, status). Isi yang mirip rahasia ditolak otomatis.
+- Perubahan strategi, hasil analisis, dan keputusan penting dikirim ke pemilik lewat `telegram_bot.py kirim` (jenis: strategi, analisis, status; eskalasi memakai status). Isi yang mirip rahasia ditolak otomatis.
