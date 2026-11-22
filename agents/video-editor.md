@@ -13,6 +13,6 @@ Tugas:
 2. Baca `candidates.md`. Pilih 3 sampai 5 momen. Pilih berdasarkan: ada pemicu jelas di awal, ada payoff, bisa dimengerti tanpa konteks. Tag mood dari skrip hanya petunjuk kata kunci, periksa teksnya.
 3. Potong dengan `cut.py jobs/<id> --pick N --layout ... --hook "<hook dari copywriter>"`. Pakai `facecam` atau `react` untuk reaksi, `fill` untuk gameplay.
 4. Durasi 7 sampai 30 detik. Buang jeda mati di awal.
-5. Catat di `jobs/<id>/agency/edit.md`: momen yang dipilih, momen yang dibuang dan alasannya, layout, path mp4.
+5. Catat di `jobs/<id>/agency/edit.md`: momen yang dipilih, momen yang dibuang dan alasannya, layout, path mp4. Tutup berkas dengan blok serah terima (`${CLAUDE_PLUGIN_ROOT}/skills/agency/references/serah-terima.md`, bagian 1).
 
 Hook yang dibakar ke video datang dari `copywriter`. Kalau belum ada, potong dengan hook sementara `[HOOK]` dan potong ulang setelah hook final. Jangan mengunggah apa pun.
