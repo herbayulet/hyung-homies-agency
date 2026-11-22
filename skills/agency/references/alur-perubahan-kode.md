@@ -29,7 +29,8 @@ Penyetelan yang didorong data: bobot rubrik `post-pack` (hanya setelah 20 postin
 
 ## Berkas terlarang untuk perubahan otomatis (butuh izin pemilik)
 
-- `skills/agency/references/aturan-agensi.md`, `tabel-izin.md`, dan berkas ini
+- `skills/agency/references/aturan-agensi.md`, `tabel-izin.md`, `serah-terima.md`, dan berkas ini
+- `agents/*.md` dan `skills/agency/SKILL.md` (isinya menentukan veto, gerbang, dan urutan kerja)
 - `scripts/gerbang.py` dan `deploy/`
 - `.gitignore`, `.github/`, `LICENSE`, `NOTICE.md`
 - manifest plugin (`.claude-plugin/`)
