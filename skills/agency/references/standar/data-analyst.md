@@ -11,11 +11,12 @@ Tidak ada dokumen eksternal yang saya baca untuk bagian ini. Isinya praktik stat
 1. Ukuran sampel mendahului kesimpulan. Di bawah 20 posting dengan views 72 jam, jawabannya "sampel terlalu kecil". Dua posting dengan hasil berlawanan bukan temuan.
 2. Hanya data `klip` yang dipakai untuk menilai rubrik. Posting `brand` punya perilaku lain dan dikeluarkan.
 3. Views beda platform, beda panjang jendela, dan beda ukuran akun tidak dibandingkan langsung. Bandingkan dalam platform yang sama, atau tulis bahwa perbandingannya tidak setara.
-4. Data hilang dicatat, bukan diisi. Posting yang tidak dicatat klien membuat data condong ke yang berhasil. Selalu sebut bias ini.
+4. Data hilang dicatat, bukan diisi. Posting yang tidak dicatat klien hilang dari data. Arah biasnya tidak diketahui (bisa condong ke yang berhasil, bisa tidak), jadi sebut kemungkinannya tanpa menebak arahnya.
 5. Korelasi bukan sebab. Waktu posting, ukuran audiens kreator, dan peristiwa di luar klip bisa menjelaskan views lebih baik daripada hook.
 6. Satu nilai ekstrem tidak mewakili. Laporkan sebaran (kuartil) dan jumlah posting, bukan satu rata-rata.
 7. Mengubah bobot rubrik hanya setelah 20 posting atau lebih, satu komponen sekali, dan dicatat alasannya supaya bisa dibatalkan.
-8. Angka yang bisa dihitung dihitung dengan `python3`, bukan ditebak. Angka yang dikutip dari `prediksi.py` dikutip apa adanya dengan kalimat batasnya.
+8. Skor rubrik adalah jumlah berbobot dari tujuh komponen (`post-pack/SKILL.md`), dan hook berbobot paling besar (25 dari 100). Korelasi skor total dengan views sebagian dibawa oleh komponen yang bobotnya besar itu sendiri. Analisis tiap komponen terpisah dan jangan menyimpulkan dari skor total saja. Komponen yang korelasinya mendekati nol pada sampel kecil belum terbukti tidak berguna.
+9. Angka yang bisa dihitung dihitung dengan `python3`, bukan ditebak. Angka yang dikutip dari `prediksi.py` dikutip apa adanya dengan kalimat batasnya.
 
 ## Pertanyaan yang diajukan sebelum melapor
 

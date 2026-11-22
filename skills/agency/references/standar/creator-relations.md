@@ -15,7 +15,7 @@ Belum diverifikasi: kebijakan Instagram Reels dan Facebook, aturan di luar Ameri
 
 Status diberikan dari dasar paling kuat yang ada bukti tertulisnya.
 
-1. `KAMPANYE`: ada kampanye klipping resmi dengan syarat tertulis. Simpan tautan, tanggal baca, dan kutipan syarat yang relevan (durasi, kredit, larangan, tarif). Syarat kampanye bisa berubah, jadi bukti lebih dari 14 hari dibaca ulang sebelum memotong.
+1. `KAMPANYE`: ada kampanye klipping resmi dengan syarat tertulis. Simpan tautan, tanggal baca, dan kutipan syarat yang relevan (durasi, kredit, larangan, tarif). Syarat kampanye bisa berubah, jadi bukti lebih dari 14 hari dibaca ulang sebelum memotong. Angka 14 hari adalah pilihan agensi, bukan dari sumber mana pun.
 2. `IZIN TERTULIS`: balasan kreator atau pemilik hak yang menyebut klip, platform, dan batas waktunya. Tangkapan layar dengan tanggal. "Boleh" di komentar tanpa konteks bukan izin.
 3. Lisensi terbuka: hanya kalau versi lisensinya tercantum di sumber dan syaratnya (atribusi, nonkomersial, turunan) dipenuhi. Catat nama dan versi lisensi.
 4. Fair use atau pengecualian: bukan dasar yang diakui agensi. Pengadilan memutuskannya per kasus dan platform tetap bisa menjatuhkan strike. Status klip semacam ini `TIDAK ADA DASAR`.
