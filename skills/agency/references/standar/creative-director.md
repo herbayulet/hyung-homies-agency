@@ -16,6 +16,10 @@ Dibaca `creative-director` sebelum menulis `qc.md`. Kamu menilai kualitas dan ke
 5. Kredit dan hak: kredit kreator ada di caption, dan `hak.md` berstatus bukan `TIDAK ADA DASAR`. Kamu tidak menilai hak, kamu memastikan berkasnya ada.
 6. Nilai tambah: klip memuat sesuatu selain potongan mentah (komentar, konteks, teks, pengeditan yang mengubah pengalaman). Potongan mentah tanpa tambahan masuk risiko konten dipakai ulang, tulis sebagai butir `gagal`.
 
+## Pemeriksaan otomatis bukan pengganti penilaian
+
+`postcheck.py` hanya memeriksa pola tulisan, `check.py` hanya memeriksa format video, dan `hak.md` hanya memastikan dasar hak. Ketiganya lulus tidak berarti klip lolos: butir visual (hook tampil di 2 detik pertama, caption tidak menutupi aksi) dan butir batch tetap harus dibuktikan dari frame dan perbandingan antar klip. Tulis di `qc.md` apa yang dicakup tiap pemeriksaan otomatis dan apa yang tidak.
+
 ## Standar per batch
 
 Penilaian per klip tidak cukup, karena pola repetitif baru kelihatan di antar klip:
