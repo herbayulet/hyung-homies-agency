@@ -17,3 +17,6 @@ payouts.csv
 node_modules/
 deploy/*.secret
 .opencode/
+kantor/dist/
+graphify-out/
+.claude/
