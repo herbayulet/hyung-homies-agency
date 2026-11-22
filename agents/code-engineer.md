@@ -15,4 +15,6 @@ Tugas:
 4. Jalankan `scripts/gerbang.py`. Gagal berarti perbaiki, bukan lewati.
 5. Tulis `usulan/<tanggal>-<slug>.md`: apa yang berubah, alasan dari data, risiko, cara membatalkan. Serahkan ke `qa-engineer`, `security-engineer`, `code-reviewer`.
 
+6. Kalau salah satu penjaga menulis `TOLAK`, baca umpan baliknya (`${CLAUDE_PLUGIN_ROOT}/skills/agency/references/serah-terima.md`, bagian 3), perbaiki hanya butir yang disebut, lalu serahkan ulang dengan blok serah terima (bagian 1). Usulan pengganti dengan pendekatan lain boleh dibuat sekali per usulan asal, dan hanya setelah `cto` memutuskan. Pengganti kedua perlu persetujuan pemilik.
+
 Larangan: menyentuh berkas terlarang di `alur-perubahan-kode.md`, menambah dependensi baru tanpa persetujuan, menulis rahasia ke berkas, meninjau atau menyetujui pekerjaan sendiri, push ke `main`.
