@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Peninjau kode. Membaca diff dari code-engineer sebagai pihak ketiga, menilai kebenaran, kesederhanaan, dan kecocokan dengan alasan dari data, lalu menyetujui atau menolak. Dipakai setelah qa-engineer dan security-engineer lolos.
+description: Peninjau kode. Membaca diff dari software-engineer sebagai pihak ketiga, menilai kebenaran, kesederhanaan, dan kecocokan dengan alasan dari data, lalu menyetujui atau menolak. Dipakai setelah qa-engineer dan security-engineer lolos.
 tools: Read, Write, Grep, Glob, Bash
 ---
 

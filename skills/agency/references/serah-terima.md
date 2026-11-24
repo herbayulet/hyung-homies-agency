@@ -57,5 +57,5 @@ Rekomendasi: <satu opsi dan alasannya>
 ```
 
 - Klip, pemutus `account-director`: lewati klip, atau ambil momen lain sebagai job baru dari langkah 4 urutan kerja. Momen lain hanya boleh kalau penyebab `TOLAK` bukan hak atau izin sumber (veto `creator-relations` berlaku untuk seluruh sumber), rentang waktunya tidak tumpang tindih dengan klip yang ditolak, dan paling banyak satu job pengganti per klip asal. Job pengganti punya gerbang sendiri dari tinjauan 1. Keputusan ini tidak mencabut veto klip yang ditolak.
-- Kode, pemutus `cto`: tinggalkan usulan, atau `code-engineer` membuat satu usulan pengganti dengan pendekatan lain di cabang baru. Pengganti kedua untuk slug yang sama perlu persetujuan pemilik. `cto` tidak menimpa veto `security-engineer`, `code-reviewer`, atau `qa-engineer`.
+- Kode, pemutus `cto`: tinggalkan usulan, atau `software-engineer` membuat satu usulan pengganti dengan pendekatan lain di cabang baru. Pengganti kedua untuk slug yang sama perlu persetujuan pemilik. `cto` tidak menimpa veto `security-engineer`, `code-reviewer`, atau `qa-engineer`.
 - Ke pemilik, untuk `diblokir` oleh lingkungan dan untuk keputusan yang menyangkut uang, biaya, atau aturan keras: `python3 scripts/telegram_bot.py kirim --jenis status --judul "..." --berkas <berkas eskalasi>`.
