@@ -20,3 +20,4 @@ deploy/*.secret
 kantor/dist/
 graphify-out/
 .claude/
+.tokensave

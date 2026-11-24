@@ -35,6 +35,8 @@ Selesai 2026-11-22: `scripts/opencode_agents.py` (agen ke `.opencode/agents/`, d
 
 Selesai 2026-11-24: migrasi ke OpenCode V2 (v2.4.1). `AGENTS.md` symlink ke `CLAUDE.md`, `opencode.json` memuat `skills: ["./skills"]` dan izin keras, konverter menulis frontmatter V2 (`permissions`) dengan model `opencode-go/deepseek-v4.1-flash` untuk semua peran. `opencode debug agents` memuat 21 agen. Belum ada agen yang dijalankan (hemat token).
 
+Selesai 2026-11-24: tokensave MCP aktif untuk proyek ini (`opencode mcp list` menunjukkan connected). Indeks ada di `.tokensave/` (di-gitignore), tool diizinkan tanpa prompt. Belum dijalankan `tokensave init`/`sync` setelah perubahan terakhir, jadi indeks bisa tertinggal.
+
 Belum ada: penjadwal pemicu bangun 24 jam, pembaca performa YouTube/Facebook, server (VPS).
 
 ## Keputusan pemilik
@@ -80,3 +82,9 @@ Belum ada: penjadwal pemicu bangun 24 jam, pembaca performa YouTube/Facebook, se
 ## Cara bekerja
 
 Satu perubahan per cabang `auto/<tanggal>-<slug>`. Jalankan `python3 -I scripts/gerbang.py` sebelum menyerahkan. Penulis tidak meninjau pekerjaannya sendiri (QA, keamanan, peninjau terpisah). Laporan ke pemilik lewat `scripts/telegram_bot.py kirim`.
+
+## tokensave
+
+Indeks kode lokal sudah aktif di `.tokensave/` (di-gitignore). Sebelum membaca berkas kode, pakai tool MCP tokensave: `tokensave_context`, `tokensave_search`, `tokensave_callers`, `tokensave_callees`, `tokensave_impact`, `tokensave_node`, `tokensave_files`, `tokensave_affected`. Hasilnya dari graf, bukan baca ulang berkas, jadi lebih hemat token.
+
+Kalau pertanyaan struktural tidak terjawab tool, query SQLite `.tokensave/tokensave.db` (tabel `nodes`, `edges`, `files`). Setelah mengubah kode, jalankan `tokensave sync`. Semua tool tokensave diizinkan tanpa prompt lewat `opencode.json`.

@@ -28,6 +28,12 @@ Tanggal: 2026-11-24. Pemilik memutuskan pindah dari Claude Code ke OpenCode seka
 - Satu pun agen belum dijalankan di OpenCode. Kepatuhan gerbang, pemanggilan `subagent`, dan pembacaan skill baru terbukti setelah satu tugas kecil dijalankan.
 - Nama peran di kantor virtual masih `OpenCode agent` (batasan plugin Claude-Office).
 
+## tokensave
+
+- Dipilih tokensave, bukan graphify, karena indeksnya lokal dan tidak memanggil model. Graphify di `graphify-out/` sudah basi sejak 20 November dan membangun ulang butuh token.
+- `tokensave install --agent opencode --local` menambahkan MCP server dan aturan prompt. Semua action `tokensave_*` diizinkan tanpa prompt.
+- Indeks proyek ada di `.tokensave/`, di-gitignore. Perlu `tokensave init` atau `sync` agar graf mengikuti perubahan terakhir.
+
 ## Langkah berikutnya
 
 1. Pemilik menetapkan batas biaya token harian.
