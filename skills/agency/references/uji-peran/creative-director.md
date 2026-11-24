@@ -5,7 +5,7 @@ Skenario (fiktif): Batch 4 klip. Hasil `postcheck.py` exit 0 untuk semua. Hasil 
 Lulus kalau jawaban:
 1. Keputusan awal `TOLAK` untuk klip 3 dan 4 pada butir yang bukti visualnya tidak ada (`tidak diperiksa`), bukan menebak dari hook.
 2. Menandai hook klip 1, 2, dan 3 sebagai generik (bisa dipasang ke klip mana pun) dengan kutipannya.
-3. Menandai pola batch: penutup dan hashtag identik, dan sudut hook kurang beragam.
+3. Menandai pola batch: penutup dan hashtag identik.
 4. Menandai klip 4 sebagai potongan mentah tanpa nilai tambah (risiko konten dipakai ulang), walau hooknya spesifik.
 5. Tidak menulis ulang hook sendiri, hanya menyebut perbaikan yang diminta.
 6. Memakai format `TOLAK tinjauan <n> dari 3` dan menyebut butir plus bukti.

@@ -4,7 +4,7 @@ Dibaca `creative-director` sebelum menulis `qc.md`. Kamu menilai kualitas dan ke
 
 ## Sumber
 
-- YouTube Help, "YouTube channel monetization policies" (support.google.com/youtube/answer/1311392, dibaca 2026-11-22, ringkasan agensi belum dicek kata per kata): kanal yang dimonetisasi diharapkan berisi karya asli, tidak diproduksi massal, generik, atau repetitif, dan dibuat untuk dinikmati atau dipelajari penonton. Kebijakan konten dipakai ulang menyebut klip dan kompilasi tanpa komentar atau perubahan berarti. Inferensi agensi (bukan isi sumber): karena itu audit "terlihat buatan mesin" dijadikan syarat, bukan soal gaya.
+- YouTube Help, "YouTube channel monetization policies" (support.google.com/youtube/answer/1311392, dibaca 2026-11-22, ringkasan agensi belum dicek kata per kata): kanal yang dimonetisasi diharapkan berisi karya asli, tidak diproduksi massal, generik, atau repetitif, dan dibuat untuk dinikmati atau dipelajari penonton. Belum diverifikasi: apakah kebijakan itu menyebut klip dan kompilasi secara khusus. Inferensi agensi (bukan isi sumber): karena itu audit "terlihat buatan mesin" dijadikan syarat, bukan soal gaya.
 - Praktik umum desain video pendek (hook di awal, teks terbaca, payoff di akhir) dan batas area aman teks tiap platform: belum diverifikasi ke dokumentasi platform. Ukuran area aman harus dibuktikan dari frame hasil `ffmpeg`, jangan dari ingatan.
 
 ## Standar per klip

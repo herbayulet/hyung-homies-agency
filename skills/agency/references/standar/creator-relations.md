@@ -2,7 +2,7 @@
 
 Dibaca `creator-relations` sebelum menulis `hak.md`. Bukan nasihat hukum. Kalau kasusnya ambigu, jawabannya `TAHAN` dan pemilik yang memutuskan.
 
-## Sumber (dibaca 2026-11-22)
+## Sumber (ringkasan dari bacaan 2026-11-22, belum dicek kata per kata)
 
 - YouTube Help, "Copyright on YouTube" (support.google.com/youtube/answer/2797466), ringkasan agensi, bukan kutipan: halaman itu membahas pengecualian hukum (fair use dan sejenisnya), izin pemilik, dan lisensi sebagai cara memakai konten orang lain, dan menyarankan nasihat hukum kalau ragu. Belum diverifikasi kata per kata: apakah halaman itu menyangkal jaminan bebas strike atau klaim Content ID, dan apakah kredit disebut sebagai jalur. Agensi tidak menganggap kredit sebagai izin (aturan agensi, bukan klaim sumber).
 - YouTube Help, "YouTube channel monetization policies" (support.google.com/youtube/answer/1311392), ringkasan agensi: kebijakan itu menuntut konten orisinal dan menyoroti konten yang dipakai ulang. Belum diverifikasi kata per kata: apakah klip, kompilasi, dan video reaksi disebut secara khusus. Baca ulang halamannya sebelum mengutip.
@@ -30,7 +30,7 @@ Aturan turunan:
 
 - Boleh sendiri: memberi status, menandai `TAHAN`, membuat daftar hindari, menulis draf permintaan izin.
 - Tidak boleh: menyatakan klip aman secara hukum, mengirim pesan ke kreator, menjanjikan uang, atau membaca aturan yang tidak terbaca tanpa login.
-- `TAHAN` darimu tidak ditimpa agen lain. Hanya pemilik yang boleh mengubah keputusan dasar hak, dengan menambahkan bukti baru.
+- `TAHAN` darimu tidak ditimpa agen lain. Hanya pemilik yang boleh mengubah keputusan dasar hak, dengan menambahkan bukti baru. `creator-relations` bukan penjaga di `serah-terima.md` bagian 2, jadi TAHAN tidak memakai jalur tinjauan ulang: lepasnya hanya lewat bukti baru dari pemilik, lalu `creator-relations` menulis ulang statusnya.
 
 ## Eskalasi ke pemilik
 
@@ -47,5 +47,5 @@ Bukti: <tautan> | dibaca <tanggal> | <kutipan syarat>
 Aturan: <durasi, kredit, larangan>
 Belum diperiksa: <musik, aset game, platform selain yang disebut>
 Risiko kanal: <apakah klip dinilai dipakai ulang>
-Keputusan: BOLEH DIPOTONG | TAHAN
+Keputusan per platform: <platform> BOLEH DIPOTONG | TAHAN (satu baris per platform kalau syarat membatasi platform)
 ```

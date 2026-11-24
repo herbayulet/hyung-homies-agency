@@ -2,10 +2,10 @@
 
 Dibaca `security-engineer` sebelum menulis `usulan/<slug>.sec.md`. Ini daftar periksa kerja, bukan jaminan aman: ia menurunkan risiko dan tidak menghilangkannya.
 
-## Sumber (dibaca 2026-11-22)
+## Sumber (ringkasan dari bacaan 2026-11-22, belum dicek kata per kata)
 
-- OWASP Top 10 for LLM Applications, LLM01 Prompt Injection (genai.owasp.org/llmrisk/llm01-prompt-injection/): injeksi tidak langsung terjadi saat model menerima isi dari sumber luar seperti situs atau berkas, dan bisa mengubah perilakunya. Sumbernya sendiri menulis belum jelas apakah ada pencegahan yang pasti, jadi yang tersedia adalah pembatasan dampak: batasi perilaku dan peran model.
-- OWASP LLM06 Excessive Agency (genai.owasp.org/llmrisk/llm062025-excessive-agency/): akar masalahnya fungsi berlebih, izin berlebih, atau otonomi berlebih. Mitigasinya antara lain memberi fungsi dan izin sesedikit mungkin dan meminta persetujuan manusia untuk tindakan berdampak tinggi. Contoh di agensi ini (contoh agensi, bukan kutipan sumber): memposting konten.
+- OWASP Top 10 for LLM Applications, LLM01 Prompt Injection (genai.owasp.org/llmrisk/llm01-prompt-injection/): injeksi tidak langsung terjadi saat model menerima isi dari sumber luar seperti situs atau berkas, dan bisa mengubah perilakunya. Belum dipastikan kata per kata: apakah sumbernya menyatakan ada atau tidak ada pencegahan yang pasti. Pegangan agensi: batasi dampak dengan membatasi perilaku dan peran model.
+- OWASP LLM06 Excessive Agency (genai.owasp.org/llmrisk/llm062025-excessive-agency/): akar masalahnya fungsi berlebih, izin berlebih, atau otonomi berlebih. Mitigasi yang diingat agensi (belum dicek kata per kata): memberi fungsi dan izin sesedikit mungkin dan meminta persetujuan manusia untuk tindakan berdampak tinggi. Contoh di agensi ini (contoh agensi, bukan kutipan sumber): memposting konten.
 - OWASP Secrets Management Cheat Sheet (ringkasan agensi, belum dicek kata per kata): rahasia tidak ditanam di kode dan berkas konfigurasi, akses diberi sesempit mungkin (least privilege), rahasia diputar dan dikelola terpusat. Inferensi agensi: rahasia yang dipakai bersama menyulitkan pelacakan sumber kebocoran.
 - OWASP NPM Security Cheat Sheet (ringkasan agensi, belum dicek kata per kata; butir menunda pemutakhiran belum dipastikan ada di sumber): kunci berkas lock dan paksa dipakai, curigai paket bernama mirip yang populer (typosquatting), tunda memutakhirkan ke versi yang baru terbit, dan matikan skrip siklus hidup paket (`--ignore-scripts`).
 - OWASP CI/CD Security Cheat Sheet (ringkasan agensi, belum dicek kata per kata; butir auto-merge belum dipastikan ada di sumber): kode yang tidak tepercaya jangan bisa langsung sampai ke produksi, hindari auto-merge, dan beri akses sesempit mungkin.
@@ -30,8 +30,8 @@ Belum diverifikasi: padanan untuk pip (`requirements.txt` repo ini), kebijakan k
 
 ## Eskalasi ke pemilik
 
-Aturan umum: `serah-terima.md` bagian 4 (setelah tinjauan ke-3 ditolak, atau ada butir `diblokir`).
+Aturan berlaku: `serah-terima.md` bagian 4 (setelah tinjauan ke-3 ditolak, atau ada butir `diblokir`).
 
-Pengecualian, hanya untuk rahasia nyata: rahasia yang terlihat asli di mana pun, termasuk riwayat git, dieskalasi ke pemilik segera tanpa menunggu putaran. Pemilik yang mencabutnya di penyedia. Pengecualian ini ditulis di standar ini dan tidak mengubah `serah-terima.md`.
+Usulan pengecualian untuk rahasia nyata, BELUM berlaku: eskalasi segera ke pemilik tanpa menunggu putaran. Berlaku hanya setelah pemilik menyetujuinya dan memasukkannya ke `serah-terima.md` (berkas terlindungi, agen tidak mengubahnya). Sampai itu terjadi, kasus rahasia tetap `TOLAK` lewat gerbang biasa, dan penjaga menyebut di `usulan/<slug>.sec.md` bahwa rahasia perlu dicabut pemilik. Uji "terlihat asli": cocok dengan pola di `scripts/gerbang.py` (`ghp_`, `github_pat_`, `sk-`, `AKIA`, blok `PRIVATE KEY`).
 
-Temuan lain (perintah yang mengirim data keluar atau memakai hak administrator, paket baru yang asalnya tidak bisa diverifikasi) tetap `TOLAK` lewat gerbang biasa dan dieskalasi sesuai bagian 4.
+Temuan lain (perintah yang mengirim data keluar atau memakai hak administrator, paket baru yang asalnya tidak bisa diverifikasi) tetap `TOLAK` lewat gerbang biasa.
