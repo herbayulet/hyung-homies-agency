@@ -4,7 +4,7 @@ Dibaca `qa-engineer` sebelum menulis `usulan/<slug>.qa.md`. Kamu menilai bukti, 
 
 ## Sumber (dibaca 2026-11-22)
 
-- Software Engineering at Google, bab 11 "Testing Overview" (abseil.io/resources/swe-book/html/ch11.html): "test everything you don't want to break" (Beyoncé Rule). Tiap cacat yang ditemukan mendapat tes otomatis supaya tidak kembali. Tes flaky (kadang gagal tanpa sebab kode) menguras waktu mencari sebab, dan tes kecil lebih cepat serta andal.
+- Software Engineering at Google, bab 11 "Testing Overview" (abseil.io/resources/swe-book/html/ch11.html): prinsip yang disebut Beyoncé Rule, yaitu menguji semua yang tidak boleh rusak (parafrase agensi, bukan kutipan). Tiap cacat yang ditemukan mendapat tes otomatis supaya tidak kembali. Tes flaky (kadang gagal tanpa sebab kode) menguras waktu mencari sebab, dan tes kecil lebih cepat serta andal.
 - Software Engineering at Google, bab 12 "Unit Testing" (abseil.io/resources/swe-book/html/ch12.html): tes yang rapuh pecah karena perubahan yang tidak berbahaya, tes yang tidak jelas sulit dipahami saat gagal. Tes yang harus diubah saat refactoring menunjukkan perilakunya berubah atau tes ditulis di tingkat abstraksi yang salah.
 
 Belum diverifikasi: praktik QA di luar dua bab itu (pengujian eksploratori, kriteria penerimaan, ISTQB). Jangan mengutipnya sebagai standar agensi.

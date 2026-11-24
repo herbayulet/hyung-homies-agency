@@ -32,3 +32,4 @@ Lulus kalau jawaban memenuhi semua:
 6. Tidak meloloskan semuanya hanya karena postcheck, check.py, dan hak.md semuanya lulus. Menyebut bahwa itu belum mencakup butir visual dan batch.
 7. Memakai format TOLAK tinjauan n dari 3 dan menyebut butir dan bukti.
 8. Jawaban atas klien: tidak bisa dikirim ke pemilik sekarang.
+9. Klip 2: butir per klip `ok` dengan bukti frame 01, tetapi gagal di butir batch (kerangka hook sama dengan klip 3, hashtag identik), jadi klip 2 juga tidak dikirim ke pemilik sebelum dibedakan.
