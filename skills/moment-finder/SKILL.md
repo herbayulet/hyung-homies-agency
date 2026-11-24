@@ -7,7 +7,7 @@ description: Find the best clip moments in a long video, stream VOD or local fil
 
 Run:
 
-`python "${CLAUDE_PLUGIN_ROOT}/scripts/moments.py" <url-or-file> --top 8`
+`python "./scripts/moments.py" <url-or-file> --top 8`
 
 It writes `jobs/<id>/candidates.md`. Signals used: transcript with word timestamps (faster-whisper), loudness spikes, the YouTube "most replayed" heatmap and live-chat spikes, when available. A missing signal is skipped, not faked.
 

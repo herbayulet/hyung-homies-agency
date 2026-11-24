@@ -9,7 +9,7 @@ Non-English GTA pages are underserved, so one clip can feed several audiences.
 
 Run after `clip-cutter` (the clip must already exist as `jobs/<id>/edits/clip_<n>.mp4` + `.json`):
 
-`python "${CLAUDE_PLUGIN_ROOT}/scripts/translate.py" jobs/<id> --pick <n> --langs es,pt,de,ru [--voice]`
+`python "./scripts/translate.py" jobs/<id> --pick <n> --langs es,pt,de,ru [--voice]`
 
 Output in `jobs/<id>/edits/`: `clip_<n>_<lang>.mp4` per language and one `clip_<n>_captions.md` with X, Instagram and TikTok/Shorts captions per language.
 

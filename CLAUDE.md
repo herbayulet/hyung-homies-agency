@@ -1,6 +1,6 @@
 # hyung-homies-agency
 
-Konteks untuk sesi baru (Claude Code atau OpenCode). Baca ini dulu, jangan minta pemilik mengulang. Terakhir diperbarui 2026-11-20.
+Konteks untuk sesi baru (Claude Code atau OpenCode). Baca ini dulu, jangan minta pemilik mengulang. Terakhir diperbarui 2026-11-24.
 
 ## Kalau pemilik mengetik "lanjut"
 
@@ -33,6 +33,8 @@ Belum teruji: `moments.py --mood` dan `cut.py` (`ffmpeg` belum terpasang), jalur
 
 Selesai 2026-11-22: `scripts/opencode_agents.py` (agen ke `.opencode/agents/`, dimuat `opencode agent list` dan izin tampil benar, belum dicoba menjalankan agen, model belum diisi).
 
+Selesai 2026-11-24: migrasi ke OpenCode V2 (v2.4.1). `AGENTS.md` symlink ke `CLAUDE.md`, `opencode.json` memuat `skills: ["./skills"]` dan izin keras, konverter menulis frontmatter V2 (`permissions`) dengan model `opencode-go/deepseek-v4.1-flash` untuk semua peran. `opencode debug agents` memuat 21 agen. Belum ada agen yang dijalankan (hemat token).
+
 Belum ada: penjadwal pemicu bangun 24 jam, pembaca performa YouTube/Facebook, server (VPS).
 
 ## Keputusan pemilik
@@ -54,12 +56,26 @@ Belum ada: penjadwal pemicu bangun 24 jam, pembaca performa YouTube/Facebook, se
 
 ## Peta repo
 
+- `opencode.json`: konfigurasi OpenCode (skill, izin keras). `AGENTS.md` symlink ke `CLAUDE.md`.
+- `.opencode/agents/`: hasil konversi, di-gitignore, dibuat ulang `scripts/opencode_agents.py`.
 - `agents/`: 21 peran (direksi, tech, operasional). Format Claude Code, perlu dikonversi untuk OpenCode.
 - `skills/agency` (urutan kerja), `skills/rapat`, `skills/post-pack`, plus skill bawaan Bodila51.
 - `scripts/`: skrip pipeline, `postcheck.py`, `biaya.py`, `scoreboard.py`, `gerbang.py`, `telegram_bot.py`.
 - `deploy/`: `pre-push` (penjaga push), `telegram-setup.md`.
 - `keputusan/`: catatan keputusan bertanggal, satu berkas per keputusan.
 - `docs/catatan/`: review keamanan repo asal, evaluasi repo pembanding, rencana OpenCode dan server.
+
+## Cara bekerja di OpenCode
+
+- Jalankan `opencode` dari akar repo (`source/`), bukan folder induk. `AGENTS.md` dan `opencode.json` hanya terbaca dari sini.
+- `AGENTS.md` adalah symlink ke `CLAUDE.md`, jadi cukup edit satu berkas.
+- Skill dibaca dari `skills/` lewat `opencode.json` (`skills: ["./skills"]`), tanpa salin. Path `${CLAUDE_PLUGIN_ROOT}` sudah diganti path relatif akar repo.
+- Subagen dipanggil lewat tool `subagent`, bukan `Agent`.
+- Regenerasi agen setelah mengubah `agents/*.md`: `python3 -I scripts/opencode_agents.py`. Hasilnya di `.opencode/agents/` (di-gitignore).
+- Verifikasi tanpa biaya model: `opencode debug agents` dan `opencode debug config`.
+- Model semua peran masih `opencode-go/deepseek-v4.1-flash` (pilihan hemat). Naikkan peran gerbang setelah batas biaya harian ditetapkan.
+- Batas izin di `opencode.json` tanpa prompt berulang: shell bebas kecuali `sudo`, `git push`, `gh` yang ditolak; baca `.env`, `~/.ssh`, dan `~/.config/hyung-homies` ditolak.
+- Subagen boleh mengubah kode, tapi edit `agents/*.md`, `skills/agency/references/**`, `skills/agency/SKILL.md`, `scripts/gerbang.py`, `deploy/**`, dan `.gitignore` ditolak di berkas agen hasil konversi. Hanya agen utama pemilik yang bisa mengubahnya.
 
 ## Cara bekerja
 

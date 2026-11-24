@@ -5,7 +5,7 @@ description: Paket posting per klip (hook, caption per platform, SEO, skor poten
 
 # Post pack
 
-Satu paket per klip, ditulis ke `jobs/<id>/agency/copy.md` dan `seo.md`. Aturan tulisan ada di `${CLAUDE_PLUGIN_ROOT}/skills/agency/references/aturan-agensi.md`. Teks yang dipublikasikan berbahasa Inggris.
+Satu paket per klip, ditulis ke `jobs/<id>/agency/copy.md` dan `seo.md`. Aturan tulisan ada di `./skills/agency/references/aturan-agensi.md`. Teks yang dipublikasikan berbahasa Inggris.
 
 ## Isi paket
 
@@ -59,5 +59,5 @@ Skor ini memberi urutan prioritas dan alasan. Skor tinggi tidak menjamin views. 
 
 ## Pemeriksa
 
-`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/postcheck.py" jobs/<id>/agency/copy.md --platform all`
+`python3 "./scripts/postcheck.py" jobs/<id>/agency/copy.md --platform all`
 Menandai em dash, kata kosong AI, pembuka dan penutup chatbot, kapital berlebihan, hook terlalu panjang, judul lebih dari 100 karakter, dan kata terlarang (bocoran, janji uang). Temuan keras membuat exit code 1.
