@@ -18,7 +18,7 @@ export const AGENTS = [
   seat("cmo", "CMO", 3, 6, "direksi"),
   seat("cto", "CTO", 6, 6, "direksi"),
 
-  seat("code-engineer", "Code|Engineer", 12, 3, "tech"),
+  seat("software-engineer", "Software|Engineer", 12, 3, "tech"),
   seat("code-reviewer", "Code|Reviewer", 15, 3, "tech"),
   seat("pipeline-engineer", "Pipeline|Engineer", 18, 3, "tech"),
   seat("devops-engineer", "DevOps|Engineer", 12, 6, "tech"),

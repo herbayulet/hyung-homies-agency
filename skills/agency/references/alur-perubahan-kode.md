@@ -6,7 +6,7 @@ Pemilik mengizinkan agen mendorong perubahan ke repo ini saja (2026-11-20), deng
 
 | Peran | Tugas | Boleh veto |
 |---|---|---|
-| `code-engineer` | menulis perubahan di cabang `auto/*` | tidak |
+| `software-engineer` | menulis perubahan di cabang `auto/*` | tidak |
 | `qa-engineer` | gerbang, tes, regresi, uji klip | ya |
 | `security-engineer` | rahasia, dependensi, hook dan skill, data pribadi | ya |
 | `code-reviewer` | peninjauan sebagai pihak ketiga | ya |
@@ -18,7 +18,7 @@ Pemisah wajib: yang menulis tidak meninjau, tidak menguji, tidak memeriksa keama
 ## Urutan
 
 1. `data-analyst` atau `cmo` menulis usulan dengan data (angka dari `scoreboard.csv`, bukan firasat).
-2. `code-engineer` membuat cabang `auto/<tanggal>-<slug>`, mengubah seminimal mungkin, menjalankan `scripts/gerbang.py`.
+2. `software-engineer` membuat cabang `auto/<tanggal>-<slug>`, mengubah seminimal mungkin, menjalankan `scripts/gerbang.py`.
 3. `qa-engineer`, `security-engineer`, `code-reviewer` menulis `usulan/<slug>.{qa,sec,review}.md`.
 4. Ketiganya LOLOS atau SETUJU: `devops-engineer` menjalankan `telegram_bot.py kirim --branch auto/<slug>`. Bot mengirim laporan dengan tombol Setuju dan Tolak. Hanya setelah pemilik menyetujui, bot memeriksa cabang tidak berubah, gerbang lulus, lalu push dan buka PR.
 5. Penggabungan ke `main` hanya lewat tombol Gabung terpisah milik pemilik. Tidak ada agen yang menggabungkan, dan balasan "oke" tidak pernah menggabungkan.
