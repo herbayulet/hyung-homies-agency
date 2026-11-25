@@ -12,6 +12,8 @@ Files in the page folder: `scoreboard.csv` (one row per post), `learning.md` (Wi
 1. Real numbers only. Ask the human to paste metrics or a screenshot. If a number is not available, leave it blank. Never guess.
 2. Log every post when it goes out: post_id, date, time, platform, pillar, format, hook, length_sec, credit, test_name.
 3. Reads at 12h, 24h and 72h fill views_12h, views_24h, views_72h, then likes, shares, replies, saves, followers_at_read.
+   Retention fills three more columns: `skip3s` (percent who skip in the first 3 seconds), `watch_s` (average watch seconds), `full_pct` (percent watched to the end). Write them with `python3 -I scripts/scoreboard.py retensi --post-id X --platform instagram --skip3s 31 --watch-s 8.4 --full-pct 22`. Column names per platform: Instagram `reels_skip_rate` and `ig_reels_avg_watch_time`, TikTok `video_view_retention` and `full_video_watched_rate`, YouTube `audienceWatchRatio`. Blank beats a guess.
+   Also record `length_sec`, `hook` and `pillar` when the post goes out, otherwise the retention numbers cannot be compared across posts.
 4. One test per day. Change one variable only (hook style, length, posting time, caption length, still vs clip). Name it in `test_name`.
 5. No verdict under 24 hours. Prefer the 72h read if the post is still moving.
 6. `payouts.csv`: record only amounts the campaign or platform actually shows. Never project earnings.
