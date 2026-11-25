@@ -21,3 +21,6 @@ kantor/dist/
 graphify-out/
 .claude/
 .tokensave
+
+# vite cache lokal kantor
+kantor/.vite/
