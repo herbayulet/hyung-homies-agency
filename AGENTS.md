@@ -29,7 +29,7 @@ Agensi klip GTA VI berbahasa Inggris dengan 21 agen (`agents/`), dibangun di ata
 
 Selesai dan teruji: struktur 21 agen dan skill (`claude plugin validate` lulus), `postcheck.py`, `biaya.py`, `scoreboard.py`, `gerbang.py`, `telegram_bot.py` (hanya logika murni, selftest lulus), `trends.py` dan `streams.py` di data nyata, kantor virtual Claude-Office di mode simulasi (di scratchpad, bukan di repo).
 
-Belum teruji: `moments.py --mood` (`numpy` dan `faster-whisper` belum terpasang), jalur jaringan dan tombol bot Telegram, apakah nama peran agen tampil di kantor virtual.
+Belum teruji: `moments.py --mood` (`numpy` dan `faster-whisper` belum terpasang), jalur jaringan dan tombol bot Telegram.
 
 Selesai 2026-11-22: `scripts/opencode_agents.py` (agen ke `.opencode/agents/`, dimuat `opencode agent list` dan izin tampil benar, belum dicoba menjalankan agen, model belum diisi).
 
@@ -42,6 +42,8 @@ Selesai 2026-11-25: izin OpenCode V2 diperbaiki di konfigurasi global. Kunci `pe
 Selesai 2026-11-25: `cut.py` dan `check.py` teruji ujung ke ujung tanpa jaringan (ffmpeg terpasang). Sumber sintetis 1920x1080 60 detik, transkrip tiruan, `candidates.json` tiruan: layout `blur`, `fill`, dan `react` (`--cam` manual) menghasilkan 1080x1920 30 fps, hook box, caption per kata dan `bubble`, judul box, audio -14 LUFS. `check.py` PASS pada klip tanpa kampanye dan FAIL dengan alasan benar begitu `campaigns.md` memberi batas 25 detik, hashtag, dan mention (exit 1). Catatan: font `Arial Black` tidak ada di mesin ini, libass jatuh ke Noto Sans Bold; hasilnya terbaca, tapi bukan gaya tebal Arial Black. `--layout react`/`facecam` dengan `--cam auto` (deteksi wajah) tetap belum teruji karena butuh VOD streamer asli.
 
 Selesai 2026-11-25: `CLAUDE.md` dihapus, isinya jadi `AGENTS.md` biasa (bukan symlink) karena pemakaian penuh di OpenCode. Riset skill, repo, dan metrik retensi ditulis di `docs/catatan/RISET-SOCMED-DAN-DISTRIBUSI.md`.
+
+Selesai 2026-11-25: kantor virtual menjadi isometrik, digambar dari kode tanpa aset pihak ketiga. Komisaris berjalan dengan WASD, kamera mengikuti, meja menahan langkah, dan `E` membuka panel agen. Nama 21 peran tampil di kanvas. Status nyata tetap dari `kantor-events.jsonl`; tanpa server kembali ke simulasi. `npm test` dan build lulus.
 
 Selesai 2026-11-25: `scoreboard.py` mencatat retensi, bukan hanya views. Kolom baru: `length_sec`, `hook`, `pillar`, `skip3s`, `watch_s`, `full_pct`, diisi lewat `scoreboard.py add --length-sec/--hook/--pillar` dan `scoreboard.py retensi --skip3s/--watch-s/--full-pct`. `report` menampilkan median per platform, menolak menyimpulkan di bawah 20 posting, dan tetap membaca CSV lama 8 kolom. Selftest lulus. `skills/learning-loop/SKILL.md` ikut diperbarui.
 
