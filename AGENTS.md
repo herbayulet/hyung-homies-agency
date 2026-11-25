@@ -55,7 +55,7 @@ Belum ada: penjadwal pemicu bangun 24 jam, pembaca performa YouTube/Facebook, se
 - Strategi 60 hari ada di `skills/agency/references/strategi-monetisasi.md`: kampanye klipping resmi (pasar Inggris) plus konten brand orisinal. Target $100 sampai $300 per bulan di bulan ke-2 adalah target, bukan jaminan.
 - Wajah tidak wajib. Jalur kampanye jalan tanpa wajah.
 - Sinyal momen Twitch (ide dari openshorts) belum diimplementasi.
-- 2026-11-25: tidak ada pendaftaran app developer platform (Instagram, TikTok, YouTube) untuk sekarang. Itu kredensial OAuth untuk membaca analitik akun sendiri, bukan aplikasi Play Store atau App Store. Angka retensi dicatat manual dari dashboard.
+- 2026-11-25: jalur otomatisasi memakai API resmi platform. App developer didaftarkan pemilik, gratis, dan untuk akun sendiri cukup Standard Access tanpa App Review. Angka retensi dicatat manual sampai token pertama siap.
 - 2026-11-25: jalur Adobe adalah Adobe Stock (royalti aset), bukan plugin Creative Cloud Marketplace.
 - 2026-11-25: proyek sepenuhnya di OpenCode. Satu berkas konteks `AGENTS.md`, tanpa `CLAUDE.md`.
 - 2026-11-25: posting dan penjadwalan diserahkan ke agen. Gerbang wajib tetap berlaku, aturan keras lama dicabut.
