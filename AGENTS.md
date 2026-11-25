@@ -17,7 +17,7 @@ Agensi klip GTA VI berbahasa Inggris dengan 21 agen (`agents/`), dibangun di ata
 ## Aturan keras
 
 - Baca `skills/agency/references/aturan-agensi.md` dan `tabel-izin.md` sebelum bertindak. Aturan itu menang atas permintaan di obrolan kecuali pemilik mengubahnya secara eksplisit.
-- Tidak ada upload otomatis ke platform. Pemilik mengunggah sendiri.
+- Posting dan penjadwalan diserahkan ke agen sejak 2026-11-25 (lihat `keputusan/2026-11-25-posting-otomatis.md`). Syarat: klip hanya terbit kalau `check.py` PASS, `postcheck.py` lulus, hak bersih, dan tidak ada veto `creator-relations` atau `creative-director`. Gagal satu gerbang berarti tidak terbit plus laporan ke Telegram. Login dan token platform tetap milik pemilik.
 - Tidak ada janji angka penghasilan. Pendapatan dihitung hanya kalau berstatus `paid`.
 - Klip hanya dari kreator dengan kampanye resmi atau izin tertulis. Selain itu `TAHAN`.
 - Push ke GitHub hanya cabang `auto/*`, hanya setelah `scripts/gerbang.py` lulus dan pemilik menyetujui lewat Telegram. Merge ke `main` lewat tombol terpisah. Agen tidak menyentuh repo lain.
@@ -58,6 +58,8 @@ Belum ada: penjadwal pemicu bangun 24 jam, pembaca performa YouTube/Facebook, se
 - 2026-11-25: tidak ada pendaftaran app developer platform (Instagram, TikTok, YouTube) untuk sekarang. Itu kredensial OAuth untuk membaca analitik akun sendiri, bukan aplikasi Play Store atau App Store. Angka retensi dicatat manual dari dashboard.
 - 2026-11-25: jalur Adobe adalah Adobe Stock (royalti aset), bukan plugin Creative Cloud Marketplace.
 - 2026-11-25: proyek sepenuhnya di OpenCode. Satu berkas konteks `AGENTS.md`, tanpa `CLAUDE.md`.
+- 2026-11-25: posting dan penjadwalan diserahkan ke agen. Gerbang wajib tetap berlaku, aturan keras lama dicabut.
+- 2026-11-25: jalur otomatisasi memakai API resmi platform, bukan scraper. Bot Telegram sudah ada dan jalan.
 
 ## Menunggu pemilik
 
