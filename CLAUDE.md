@@ -29,13 +29,17 @@ Agensi klip GTA VI berbahasa Inggris dengan 21 agen (`agents/`), dibangun di ata
 
 Selesai dan teruji: struktur 21 agen dan skill (`claude plugin validate` lulus), `postcheck.py`, `biaya.py`, `scoreboard.py`, `gerbang.py`, `telegram_bot.py` (hanya logika murni, selftest lulus), `trends.py` dan `streams.py` di data nyata, kantor virtual Claude-Office di mode simulasi (di scratchpad, bukan di repo).
 
-Belum teruji: `moments.py --mood` dan `cut.py` (`ffmpeg` belum terpasang), jalur jaringan dan tombol bot Telegram, apakah nama peran agen tampil di kantor virtual.
+Belum teruji: `moments.py --mood` (`numpy` dan `faster-whisper` belum terpasang), jalur jaringan dan tombol bot Telegram, apakah nama peran agen tampil di kantor virtual.
 
 Selesai 2026-11-22: `scripts/opencode_agents.py` (agen ke `.opencode/agents/`, dimuat `opencode agent list` dan izin tampil benar, belum dicoba menjalankan agen, model belum diisi).
 
 Selesai 2026-11-24: migrasi ke OpenCode V2 (v2.4.1). `AGENTS.md` symlink ke `CLAUDE.md`, `opencode.json` memuat `skills: ["./skills"]` dan izin keras, konverter menulis frontmatter V2 (`permissions`) dengan model `opencode-go/deepseek-v4.1-flash` untuk semua peran. `opencode debug agents` memuat 21 agen. Belum ada agen yang dijalankan (hemat token).
 
-Selesai 2026-11-24: tokensave MCP aktif untuk proyek ini (`opencode mcp list` menunjukkan connected). Indeks ada di `.tokensave/` (di-gitignore), tool diizinkan tanpa prompt. Belum dijalankan `tokensave init`/`sync` setelah perubahan terakhir, jadi indeks bisa tertinggal.
+Selesai 2026-11-24: tokensave MCP aktif untuk proyek ini (`opencode mcp list` menunjukkan connected). Indeks ada di `.tokensave/` (di-gitignore), tool diizinkan tanpa prompt. `tokensave sync` dijalankan 2026-11-25: 0 berkas berubah, 90 berkas, 784 node, 431 edge.
+
+Selesai 2026-11-25: izin OpenCode V2 diperbaiki di konfigurasi global. Kunci `permission` (bentuk V1) diabaikan V2, jadi dialog izin tetap muncul; diganti entri `permissions` berisi `{ action: shell, resource: "*", effect: allow }`. `opencode debug agents` memuat 21 agen peran (29 termasuk agen bawaan). Dua commit di `auto/2026-11-24-migrasi-opencode` belum di-merge ke `main`.
+
+Selesai 2026-11-25: `cut.py` dan `check.py` teruji ujung ke ujung tanpa jaringan (ffmpeg terpasang). Sumber sintetis 1920x1080 60 detik, transkrip tiruan, `candidates.json` tiruan: layout `blur`, `fill`, dan `react` (`--cam` manual) menghasilkan 1080x1920 30 fps, hook box, caption per kata dan `bubble`, judul box, audio -14 LUFS. `check.py` PASS pada klip tanpa kampanye dan FAIL dengan alasan benar begitu `campaigns.md` memberi batas 25 detik, hashtag, dan mention (exit 1). Catatan: font `Arial Black` tidak ada di mesin ini, libass jatuh ke Noto Sans Bold; hasilnya terbaca, tapi bukan gaya tebal Arial Black. `--layout react`/`facecam` dengan `--cam auto` (deteksi wajah) tetap belum teruji karena butuh VOD streamer asli.
 
 Belum ada: penjadwal pemicu bangun 24 jam, pembaca performa YouTube/Facebook, server (VPS).
 
@@ -51,7 +55,7 @@ Belum ada: penjadwal pemicu bangun 24 jam, pembaca performa YouTube/Facebook, se
 ## Menunggu pemilik
 
 1. Atribusi `Co-Authored-By: Claude` di commit: pilihan A (biarkan) atau B (hapus dan push ulang paksa). Belum dijawab.
-2. `ffmpeg`: `sudo apt install -y ffmpeg` (agen tidak bisa, `sudo` butuh kata sandi).
+2. `ffmpeg` sudah terpasang (dites 2026-11-25). Sisa: izin memasang `yt-dlp` (jalur unduh), `numpy` + `faster-whisper` (uji `moments.py`), dan font tebal gaya Arial Black/Anton ke `~/.local/share/fonts` tanpa sudo.
 3. Batas biaya token per hari.
 4. Laporan percobaan ke Telegram. (Batas token GitHub diuji 2026-11-20: token `github_pat_`, hanya 1 repo privat terlihat, `ls-remote` jalan. Uji tulis ke repo lain sengaja tidak dilakukan.)
 5. Payout dari Indonesia di Content Rewards dan Vyro, dicek pemilik di platform.
