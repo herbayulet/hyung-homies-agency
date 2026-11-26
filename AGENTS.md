@@ -43,7 +43,7 @@ Selesai 2026-11-25: `cut.py` dan `check.py` teruji ujung ke ujung tanpa jaringan
 
 Selesai 2026-11-25: `CLAUDE.md` dihapus, isinya jadi `AGENTS.md` biasa (bukan symlink) karena pemakaian penuh di OpenCode. Riset skill, repo, dan metrik retensi ditulis di `docs/catatan/RISET-SOCMED-DAN-DISTRIBUSI.md`.
 
-Selesai 2026-11-25: kantor virtual menjadi isometrik, digambar dari kode tanpa aset pihak ketiga. Komisaris berjalan dengan WASD, kamera mengikuti, meja menahan langkah, dan `E` membuka panel agen. Nama 21 peran tampil di kanvas. Status nyata tetap dari `kantor-events.jsonl`; tanpa server kembali ke simulasi. `npm test` dan build lulus.
+Selesai 2026-11-26: kantor virtual menjadi pixel art isometrik layar penuh, digambar dari kode tanpa aset pihak ketiga. Empat ruang berdinding rendah, 21 meja, perabot, dan kamera yang menyesuaikan layar. Komisaris berjalan dengan WASD, meja dan dinding menahan langkah, dan `E` membuka panel agen. Nama 21 peran tampil di kanvas. Status nyata tetap dari `kantor-events.jsonl`; tanpa server kembali ke simulasi. `npm test` dan build lulus.
 
 Selesai 2026-11-25: `scoreboard.py` mencatat retensi, bukan hanya views. Kolom baru: `length_sec`, `hook`, `pillar`, `skip3s`, `watch_s`, `full_pct`, diisi lewat `scoreboard.py add --length-sec/--hook/--pillar` dan `scoreboard.py retensi --skip3s/--watch-s/--full-pct`. `report` menampilkan median per platform, menolak menyimpulkan di bawah 20 posting, dan tetap membaca CSV lama 8 kolom. Selftest lulus. `skills/learning-loop/SKILL.md` ikut diperbarui.
 

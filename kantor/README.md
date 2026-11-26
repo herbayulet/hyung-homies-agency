@@ -1,6 +1,6 @@
 # Kantor virtual
 
-Kantor isometrik 21 agen. Semua perabot dan orang digambar dari kode, tanpa aset pihak ketiga. Hanya untuk dibuka di laptop (`127.0.0.1`).
+Kantor isometrik pixel art, layar penuh. Empat ruang berdinding rendah, 21 meja, dan perabot. Semua digambar dari kode, tanpa aset pihak ketiga. Hanya untuk dibuka di laptop (`127.0.0.1`).
 
 - `npm install`, lalu `npm run dev` (buka alamat yang tercetak) atau `npm run build`.
 - `npm test`: memeriksa daftar agen sama dengan `../agents/`, proyeksi tile, tabrakan meja, dan agen terdekat.
