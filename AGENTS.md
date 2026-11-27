@@ -47,7 +47,9 @@ Selesai 2026-11-26: kantor virtual menjadi pixel art isometrik layar penuh, diga
 
 Selesai 2026-11-25: `scoreboard.py` mencatat retensi, bukan hanya views. Kolom baru: `length_sec`, `hook`, `pillar`, `skip3s`, `watch_s`, `full_pct`, diisi lewat `scoreboard.py add --length-sec/--hook/--pillar` dan `scoreboard.py retensi --skip3s/--watch-s/--full-pct`. `report` menampilkan median per platform, menolak menyimpulkan di bawah 20 posting, dan tetap membaca CSV lama 8 kolom. Selftest lulus. `skills/learning-loop/SKILL.md` ikut diperbarui.
 
-Belum ada: penjadwal pemicu bangun 24 jam, pembaca performa YouTube/Facebook, server (VPS).
+Selesai 2026-11-27: `scripts/jadwal.py` sebagai antrean posting lokal. `tambah` menolak klip bila hak kosong/`TAHAN`, `check.py` gagal, atau `postcheck.py` gagal (selftest dan uji ujung ke ujung dengan klip sintetis lulus). `siap` menampilkan entri yang waktunya lewat dan berkasnya masih ada, `tandai` menutup status `terbit`/`gagal`. Berkas antrean `$CLIP_DESK_HOME/jadwal.jsonl`. Skrip ini tidak mengunggah apa pun karena login dan token platform tetap milik pemilik.
+
+Belum ada: unggah otomatis ke platform (butuh token API), penjadwal pemicu bangun 24 jam, pembaca performa YouTube/Facebook, server (VPS).
 
 ## Keputusan pemilik
 
@@ -70,6 +72,7 @@ Belum ada: penjadwal pemicu bangun 24 jam, pembaca performa YouTube/Facebook, se
 3. Batas biaya token per hari.
 4. Laporan percobaan ke Telegram. (Batas token GitHub diuji 2026-11-20: token `github_pat_`, hanya 1 repo privat terlihat, `ls-remote` jalan. Uji tulis ke repo lain sengaja tidak dilakukan.)
 5. Payout dari Indonesia di Content Rewards dan Vyro, dicek pemilik di platform.
+6. `skills/agency/references/aturan-agensi.md` butir 1 dan `tabel-izin.md` masih menulis larangan upload otomatis, padahal `keputusan/2026-11-25-posting-otomatis.md` sudah menyerahkannya ke agen. Berkas itu terlarang diubah agen, jadi pemilik yang perlu menyelaraskan.
 
 ## Peta repo
 
