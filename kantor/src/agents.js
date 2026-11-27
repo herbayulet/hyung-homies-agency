@@ -15,7 +15,7 @@ const L = (s) => s.split("|");
 export const AGENTS = [
   CEO,
   ...ROW(["cfo", "cmo", "cto"], 80, 100, 205, ["CFO", "CMO", "CTO"].map(L)),
-  ...["code-engineer|Code|Engineer", "code-reviewer|Code|Reviewer", "pipeline-engineer|Pipeline|Engineer",
+  ...["software-engineer|Software|Engineer", "code-reviewer|Code|Reviewer", "pipeline-engineer|Pipeline|Engineer",
     "devops-engineer|DevOps|Engineer", "qa-engineer|QA|Engineer", "security-engineer|Security|Engineer"].map((s, i) => {
     const [id, ...label] = L(s);
     return { id, label, x: 450 + 200 * (i % 3), y: i < 3 ? 85 : 190 };
