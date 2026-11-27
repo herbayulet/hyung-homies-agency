@@ -7,7 +7,7 @@ description: Find live YouTube streams about GTA 6 ranked by concurrent viewers.
 
 Run:
 
-`python "${CLAUDE_PLUGIN_ROOT}/scripts/streams.py" --query "gta 6"`
+`python "./scripts/streams.py" --query "gta 6"`
 
 Then:
 

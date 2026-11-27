@@ -5,7 +5,7 @@ description: Menjalankan seluruh agensi klip GTA 6 (10 agen) dari brief sampai p
 
 # Agency
 
-Kamu pemanggil. Tiap peran dijalankan sebagai subagen lewat tool Agent, dengan nama dari folder `agents/`. Baca `references/aturan-agensi.md` sekali supaya tahu batasnya.
+Kamu pemanggil. Tiap peran dijalankan sebagai subagen lewat tool subagent, dengan nama dari folder `agents/`. Baca `references/aturan-agensi.md` sekali supaya tahu batasnya.
 
 ## Laporan harian
 
@@ -17,7 +17,7 @@ Kamu pemanggil. Tiap peran dijalankan sebagai subagen lewat tool Agent, dengan n
 
 1. `account-manager`: brief, maksimal 4 pertanyaan ke user dalam satu pesan. Tunggu jawaban.
 2. `producer`: siapkan `jobs/<id>/agency/`, jalankan `trends.py` dan `streams.py` dengan kueri bahasa Inggris.
-3. Paralel, satu pesan dengan tiga panggilan Agent: `brand-strategist`, `creator-relations`, `data-analyst` (hanya kalau `scoreboard.csv` ada isinya).
+3. Paralel, satu pesan dengan tiga panggilan subagent: `brand-strategist`, `creator-relations`, `data-analyst` (hanya kalau `scoreboard.csv` ada isinya).
 4. `video-editor`: `moments.py --mood ...` pada video dengan status hak bukan `TAHAN`, pilih momen, potong dengan hook sementara.
 5. Paralel: `copywriter` lalu `seo-specialist` (SEO membaca hook dan caption, jadi berurutan). `data-analyst` memberi skor kandidat pada langkah yang sama dengan copywriter, lalu menulis bagian `Skenario` (lihat `post-pack`) sebelum `account-director` memutuskan.
 6. `video-editor` memotong ulang dengan hook final.

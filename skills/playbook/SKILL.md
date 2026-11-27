@@ -5,7 +5,7 @@ description: Run the daily GTA 6 page routine from the full playbook. Use when t
 
 # Playbook
 
-1. Read `${CLAUDE_PLUGIN_ROOT}/skills/playbook/references/playbook.md`. If the page folder has its own `playbook.md`, read that one instead (it is the customized copy).
+1. Read `./skills/playbook/references/playbook.md`. If the page folder has its own `playbook.md`, read that one instead (it is the customized copy).
 2. If the page folder does not exist, run the `setup` skill first.
 3. Find where the page is: the kickoff day (section 17) or the normal daily schedule (section 9). Check `log.md` and `scoreboard.csv`.
 4. Run the day:

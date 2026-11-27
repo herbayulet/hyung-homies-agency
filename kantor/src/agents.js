@@ -1,34 +1,86 @@
-// Posisi meja di kanvas 1000x660. id = nama berkas di ../agents/ (dicek oleh sim.test.js).
-const ROW = (ids, x0, dx, y, labels) => ids.map((id, i) => ({ id, label: labels[i], x: x0 + dx * i, y }));
+// Tata letak kantor isometrik. Koordinat dalam tile, bukan piksel.
+// id = nama berkas di ../agents/ (dicek oleh sim.test.js).
+export const TILE = { w: 32, h: 16 };
+export const MAP = { w: 30, h: 26 };
 
 export const ROOMS = [
-  { x: 30, y: 40, w: 300, h: 260, title: "Direksi" },
-  { x: 350, y: 40, w: 620, h: 260, title: "Tech" },
-  { x: 30, y: 320, w: 710, h: 250, title: "Operasional" },
-  { x: 760, y: 320, w: 210, h: 250, title: "Pemilik" },
+  { id: "direksi", title: "Direksi", x: 2, y: 2, w: 9, h: 6, floor: "#efe3cd", alt: "#ece0ca", rug: "#dcc6a8" },
+  { id: "tech", title: "Tech", x: 13, y: 2, w: 12, h: 8, floor: "#e4e0d3", alt: "#e0dccd", rug: "#bcc7bb" },
+  { id: "ops", title: "Operasional", x: 2, y: 11, w: 14, h: 11, floor: "#e9dcc2", alt: "#e6d7bb", rug: "#d9b79f" },
+  { id: "owner", title: "Pemilik", x: 18, y: 11, w: 11, h: 11, floor: "#efded4", alt: "#ecd7cc", rug: "#e0b0a2" },
 ];
 
-export const CEO = { id: "ceo", label: ["CEO (Claude)"], x: 180, y: 78, scale: 1.35, accent: true };
-export const BOSS = { x: 865, y: 375, scale: 1.2, name: "Herbayu E. Nugroho Str, Ak" };
+const seat = (id, label, x, y, room) => ({ id, label: label.split("|"), tile: [x, y], room });
 
-const L = (s) => s.split("|");
 export const AGENTS = [
-  CEO,
-  ...ROW(["cfo", "cmo", "cto"], 80, 100, 205, ["CFO", "CMO", "CTO"].map(L)),
-  ...["software-engineer|Software|Engineer", "code-reviewer|Code|Reviewer", "pipeline-engineer|Pipeline|Engineer",
-    "devops-engineer|DevOps|Engineer", "qa-engineer|QA|Engineer", "security-engineer|Security|Engineer"].map((s, i) => {
-    const [id, ...label] = L(s);
-    return { id, label, x: 450 + 200 * (i % 3), y: i < 3 ? 85 : 190 };
-  }),
-  ...["account-director|Account|Director", "account-manager|Account|Manager", "brand-strategist|Brand|Strategist",
-    "creative-director|Creative|Director", "creator-relations|Creator|Relations", "producer|Producer",
-    "copywriter|Copywriter", "seo-specialist|SEO|Specialist", "social-media-specialist|Social Media",
-    "data-analyst|Data Analyst", "video-editor|Video Editor"].map((s, i) => {
-    const [id, ...label] = L(s);
-    const r = i < 6 ? 0 : 1, c = i % 6;
-    return { id, label, x: 95 + 112 * c + (r ? 56 : 0), y: r ? 466 : 360 };
-  }),
+  seat("ceo", "CEO", 3, 3, "direksi"),
+  seat("cfo", "CFO", 6, 3, "direksi"),
+  seat("cmo", "CMO", 3, 6, "direksi"),
+  seat("cto", "CTO", 6, 6, "direksi"),
+
+  seat("software-engineer", "Software", 14, 3, "tech"),
+  seat("code-reviewer", "Code Review", 17, 3, "tech"),
+  seat("pipeline-engineer", "Pipeline", 20, 3, "tech"),
+  seat("devops-engineer", "DevOps", 14, 6, "tech"),
+  seat("qa-engineer", "QA", 17, 6, "tech"),
+  seat("security-engineer", "Security", 20, 6, "tech"),
+
+  seat("account-director", "Account Dir", 3, 12, "ops"),
+  seat("account-manager", "Account Mgr", 7, 12, "ops"),
+  seat("brand-strategist", "Brand", 11, 12, "ops"),
+  seat("creative-director", "Creative", 3, 15, "ops"),
+  seat("creator-relations", "Creator Rel", 7, 15, "ops"),
+  seat("producer", "Producer", 11, 15, "ops"),
+  seat("copywriter", "Copywriter", 3, 18, "ops"),
+  seat("seo-specialist", "SEO|Specialist", 7, 18, "ops"),
+  seat("social-media-specialist", "Social", 11, 18, "ops"),
+  seat("data-analyst", "Data", 3, 21, "ops"),
+  seat("video-editor", "Video", 7, 21, "ops"),
 ];
 
-// Jalur CEO ke meja komisaris, lewat celah antar ruang.
-export const CEO_PATH = [[180, 168], [180, 310], [800, 310], [800, 450]];
+// Meja komisaris. Pemain mulai di lorong tengah, bukan di meja.
+export const OWNER_DESK = [22, 15];
+
+export const DECOR = [
+  { kind: "plant", tile: [9, 3] },
+  { kind: "shelf", tile: [9, 6] },
+  { kind: "server", tile: [23, 3] },
+  { kind: "plant", tile: [23, 6] },
+  { kind: "cooler", tile: [13, 8] },
+  { kind: "coffee", tile: [14, 12] },
+  { kind: "printer", tile: [14, 15] },
+  { kind: "plant", tile: [14, 18] },
+  { kind: "shelf", tile: [19, 12] },
+  { kind: "plant", tile: [27, 12] },
+  { kind: "chair", tile: [26, 19] },
+  { kind: "table", tile: [25, 17] },
+  { kind: "plant", tile: [20, 20] },
+  { kind: "plant", tile: [15, 21] },
+  { kind: "plant", tile: [8, 7] },
+  { kind: "whiteboard", tile: [24, 6] },
+  { kind: "chair", tile: [24, 12] },
+  { kind: "plant", tile: [16, 16] },
+  { kind: "chair", tile: [12, 21] },
+  { kind: "shelf", tile: [24, 8] },
+  { kind: "plant", tile: [20, 12] },
+  { kind: "chair", tile: [7, 5] },
+  { kind: "table", tile: [21, 8] },
+  { kind: "whiteboard", tile: [15, 20] },
+  { kind: "plant", tile: [2, 20] },
+  { kind: "chair", tile: [24, 19] },
+  { kind: "plant", tile: [27, 19] },
+  { kind: "plant", tile: [17, 14] },
+];
+
+export const WALLS = new Set();
+for (const r of ROOMS) {
+  for (let x = r.x; x < r.x + r.w; x++) WALLS.add(`${x},${r.y}`);
+  for (let y = r.y; y < r.y + r.h; y++) WALLS.add(`${r.x},${y}`);
+}
+
+export const SOLID = new Set([
+  ...AGENTS.map((a) => a.tile.join(",")),
+  OWNER_DESK.join(","),
+  ...DECOR.map((d) => d.tile.join(",")),
+  ...WALLS,
+]);

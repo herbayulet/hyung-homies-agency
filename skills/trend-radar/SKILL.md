@@ -7,7 +7,7 @@ description: Rank recent GTA 6 videos by views per hour to see what is trending 
 
 Run:
 
-`python "${CLAUDE_PLUGIN_ROOT}/scripts/trends.py" --query "gta 6" --hours 24 --limit 30`
+`python "./scripts/trends.py" --query "gta 6" --hours 24 --limit 30`
 
 Change `--query` for other angles ("gta 6 map", "gta 6 trailer", a streamer name). Change `--hours` for a wider window.
 

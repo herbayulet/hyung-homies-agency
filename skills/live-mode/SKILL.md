@@ -7,7 +7,7 @@ description: Record a live YouTube stream with its chat and clip chat spikes in 
 
 Run:
 
-`python "${CLAUDE_PLUGIN_ROOT}/scripts/live.py" <youtube-live-url> --minutes 60`
+`python "./scripts/live.py" <youtube-live-url> --minutes 60`
 
 It records the stream in chunks with chat and cuts around chat spikes: 15 seconds before and 20 seconds after each spike.
 

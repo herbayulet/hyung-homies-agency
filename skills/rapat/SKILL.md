@@ -31,4 +31,4 @@ Subagen tidak bisa memanggil subagen lain dan tidak bisa saling bicara. Rapat be
 - Tidak ada putaran debat kedua kecuali ada konflik nyata. Konflik yang tidak selesai naik ke klien.
 - Batas harian dari `cfo` berlaku. Batas tercapai, rapat berhenti dan alasannya dicatat di notulen.
 
-7. Kirim ringkasan notulen ke pemilik: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/telegram_bot.py" kirim --jenis rapat --judul "<tanggal> <jenis>" --berkas <notulen.md>`.
+7. Kirim ringkasan notulen ke pemilik: `python3 "./scripts/telegram_bot.py" kirim --jenis rapat --judul "<tanggal> <jenis>" --berkas <notulen.md>`.
