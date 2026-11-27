@@ -54,7 +54,7 @@ TikTok butuh: app di `developers.tiktok.com`, scope `video.list` dan `video.insi
 ## Setelah token ada, yang saya kerjakan
 
 1. `scripts/analytics.py`: tarik views, retensi, dan durasi per posting, lalu isi `scoreboard.csv` lewat fungsi yang sudah ada.
-2. `scripts/jadwal.py`: antrean draf dan jadwal, dengan penahan: klip harus lolos `check.py` dan `postcheck.py` sebelum masuk antrean.
+2. `scripts/jadwal.py`: antrean draf dan jadwal, dengan penahan: klip harus lolos `check.py` dan `postcheck.py` sebelum masuk antrean. Bagian antrean lokal sudah ada (2026-11-27). Yang belum: unggahnya sendiri, karena butuh token.
 3. Laporan harian dan mingguan otomatis lewat `scripts/telegram_bot.py kirim`.
 4. Penjadwalan lokal dengan cron selama masih di laptop. Server baru perlu kalau laptop tidak bisa menyala terus.
 
