@@ -40,5 +40,6 @@ Describe what happens on screen. Never put words in the streamer's mouth: no quo
 4. Use "GTA 6". One emoji at most.
 5. Do not reuse the same hook within a week. Check `log.md`.
 6. Facts in the hook must be true and verified. Numbers must match the clip.
+7. Score every option before handing it over: `python "./skills/hook-writer/tools/hookscore.py" --hook "<hook>"`. Under 50 means it is not the hook yet; rewrite the weakest property and re-run. The 26 formulas behind the score are in `./skills/hook-writer/tools/hooks.json` when a rewrite gets stuck.
 
-Return the 3 options and mark your pick.
+Return the 3 options with their scores and mark your pick.

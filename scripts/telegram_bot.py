@@ -29,7 +29,7 @@ YES, NO = {"oke", "ok", "setuju", "ya", "gas"}, {"tolak", "batal", "tidak"}
 MAXLEN = 3500
 MENU = [("status", "Status agensi"), ("antrian", "Persetujuan menunggu"), ("rapat", "Notulen rapat terakhir"),
         ("strategi", "Strategi atau riset terbaru"), ("kode", "Usulan kode menunggu"), ("biaya", "Biaya 7 hari"),
-        ("bantuan", "Daftar perintah")]
+        ("kerja", "Suruh agen kerja: /kerja <perintah>"), ("bantuan", "Daftar perintah")]
 
 
 def load_conf(path=CONF):
@@ -191,6 +191,8 @@ def command(cmd, pend):
         r = subprocess.run([sys.executable, "-I", str(HERE / "biaya.py"), "week", "--file", str(DATA / "biaya.csv")],
                            capture_output=True, text=True)
         return (r.stdout or r.stderr).strip()[:500] or "[BELUM ADA DATA]"
+    if cmd == "/kerja":
+        return "Tulis /kerja lalu perintahnya, contoh: /kerja lanjut klip dari kampanye tadi. Butuh telegram_bridge.py aktif."
     return "Perintah tidak dikenal. Ketik /bantuan."
 
 
