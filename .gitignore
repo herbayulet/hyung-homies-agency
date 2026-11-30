@@ -24,3 +24,6 @@ graphify-out/
 
 # vite cache lokal kantor
 kantor/.vite/
+
+# hasil laporan harian
+laporan/
