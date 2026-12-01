@@ -99,6 +99,10 @@ function render() {
 
     <h2>Gaya</h2>
     <textarea id="style" rows="2">${esc(data.style)}</textarea>
+
+    <h2>Gambar acuan awal</h2>
+    <input id="image" value="${esc(data.image)}" placeholder="contoh: refs/start-01.jpg">
+    <p class="hint">Dipakai kalau shot belum punya start frame. Bisa juga hasil frame akhir shot sebelumnya.</p>
     <p></p>
     <button class="primary" onclick="saveProject()">Simpan konteks</button>
 
@@ -114,6 +118,8 @@ function render() {
     <input id="hook" placeholder="Hook 3 detik, bahasa Inggris" value="${esc(data.hook || "")}">
     <p></p>
     <button class="primary" onclick="assemble()">Rakit episode.mp4</button>
+    <button onclick="exportJobs()">Ekspor untuk Colab (wan_jobs.json)</button>
+    <p class="hint">Ekspor berisi prompt dan gambar acuan untuk tiap shot yang belum selesai. Hasil Colab ditaruh balik di shots/NN.mp4.</p>
   `;
 }
 
@@ -151,8 +157,15 @@ async function saveProject() {
   try {
     data = await api("PUT", `/api/projects/${cur}`, {
       story: $("#story").value, location: $("#location").value,
-      style: $("#style").value, characters: data.characters });
+      style: $("#style").value, image: $("#image").value, characters: data.characters });
     say("Konteks disimpan."); render(); refresh();
+  } catch (e) { say(e.message, 1); }
+}
+
+async function exportJobs() {
+  try {
+    const r = await api("POST", `/api/projects/${cur}/export`, {});
+    say(`Ekspor ${r.shots} shot: ${r.path}`);
   } catch (e) { say(e.message, 1); }
 }
 

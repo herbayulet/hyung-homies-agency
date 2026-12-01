@@ -87,6 +87,29 @@ def start_frame(slug, sid):
     return shot["start_next"]
 
 
+def export_jobs(slug):
+    """Tulis wan_jobs.json: prompt, gambar acuan, dan nama keluaran untuk notebook Colab."""
+    d = project_dir(slug)
+    p = load(slug)
+    shots = []
+    for s in p.get("shots", []):
+        if s.get("status") == "done":
+            continue
+        start = d / "refs" / f"start-{s['id']:02d}.jpg"
+        image = str(start.relative_to(d)) if start.exists() else p.get("image", "")
+        shots.append({"id": s["id"], "prompt": s["prompt"], "image": image,
+                      "out": f"shots/{s['id']:02d}.mp4"})
+    if not shots:
+        raise ValueError("tidak ada shot yang belum selesai")
+    if any(not x["image"] for x in shots):
+        raise ValueError("shot pertama butuh gambar acuan. Isi kolom Gambar acuan, "
+                         "atau ambil frame akhir shot sebelumnya dulu")
+    jobs = {"slug": slug, "size": "832*480", "fps": 24, "seconds": 5, "shots": shots}
+    out = d / "wan_jobs.json"
+    out.write_text(json.dumps(jobs, ensure_ascii=False, indent=1), encoding="utf-8")
+    return {"path": str(out), "shots": len(shots)}
+
+
 def assemble(slug, hook, shot_max):
     d = project_dir(slug)
     voice = d / "voice" / "maya.mp3"
@@ -123,6 +146,7 @@ def handle(method, path, body):
         return save(slug, {"slug": slug, "title": title, "story": body.get("story", ""),
                            "characters": body.get("characters", []),
                            "location": body.get("location", ""),
+                           "image": body.get("image", ""),
                            "style": "Documentary realism, muted colours, film grain. No text, no subtitles, no logo.",
                            "shots": [], "created_at": now()})
 
@@ -133,7 +157,7 @@ def handle(method, path, body):
             return load(slug)
         if method == "PUT":
             p = load(slug)
-            for k in ("title", "story", "characters", "location", "style"):
+            for k in ("title", "story", "characters", "location", "style", "image"):
                 if k in body:
                     p[k] = body[k]
             return save(slug, p)
@@ -176,6 +200,10 @@ def handle(method, path, body):
     m = re.match(r"^/api/projects/([^/]+)/shots/(\d+)/startframe$", path)
     if m and method == "POST":
         return {"path": start_frame(m.group(1), int(m.group(2)))}
+
+    m = re.match(r"^/api/projects/([^/]+)/export$", path)
+    if m and method == "POST":
+        return export_jobs(m.group(1))
 
     m = re.match(r"^/api/projects/([^/]+)/assemble$", path)
     if m and method == "POST":
