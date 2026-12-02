@@ -180,6 +180,16 @@ Creates fourteen skeletons: BRD, PRD, SRS, SAD, HLD, LLD, DDD, API, UIUX, TDD, T
 python3 tasks.py add "Design docs complete" --check "python3 blueprint.py check --dir docs/blueprint"
 ```
 
+## Weekly news digest without paid APIs
+
+```bash
+python3 news.py --out research --days 7
+```
+
+Reads official RSS feeds listed in `news-sources.json`, deduplicates by link, keeps at most six items per source, and writes `research/YYYY-MM-DD.md`. No scraping, no paid API, no account.
+
+The included GitHub Actions workflow runs it every Monday and commits the digest. That is the only automation that needs a cloud machine, because your laptop does not have to be on.
+
 ## Platforms
 
 | | Linux | macOS | Windows |

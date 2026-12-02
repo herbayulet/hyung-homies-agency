@@ -180,6 +180,16 @@ Membuat empat belas kerangka: BRD, PRD, SRS, SAD, HLD, LLD, DDD, API, UIUX, TDD,
 python3 tasks.py add "Dokumen perancangan lengkap" --check "python3 blueprint.py check --dir docs/blueprint"
 ```
 
+## Ringkasan berita mingguan tanpa API berbayar
+
+```bash
+python3 news.py --out research --days 7
+```
+
+Membaca RSS resmi di `news-sources.json`, membuang duplikat, mengambil maksimal enam berita per sumber, dan menulis `research/YYYY-MM-DD.md`. Tanpa scraping, tanpa API berbayar, tanpa akun.
+
+Workflow GitHub Actions yang disertakan menjalankannya tiap Senin dan menyimpan hasilnya. Itu satu-satunya otomatisasi yang butuh mesin awan, karena laptopmu tidak harus menyala.
+
 ## Platform
 
 | | Linux | macOS | Windows |

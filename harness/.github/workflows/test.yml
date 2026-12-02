@@ -29,3 +29,4 @@ jobs:
           python test_install.py
           python test_cli.py
           python test_blueprint.py
+          python test_news.py
