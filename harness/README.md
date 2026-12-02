@@ -1,10 +1,10 @@
-# agent-memory
+# Lontar
 
 **One local memory for every AI assistant.** Claude Desktop, OpenCode, Cursor, Zed, and anything else that speaks MCP can read and write the same notes.
 
 No cloud. No account. No API key. Python standard library only.
 
-[![test](https://github.com/herbayulet/agent-memory/actions/workflows/test.yml/badge.svg)](https://github.com/herbayulet/agent-memory/actions/workflows/test.yml)
+[![test](https://github.com/herbayulet/lontar/actions/workflows/test.yml/badge.svg)](https://github.com/herbayulet/lontar/actions/workflows/test.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/downloads/)
 
@@ -27,8 +27,8 @@ One SQLite file on your machine, served to every assistant through a local MCP s
 ## Quick start
 
 ```bash
-git clone https://github.com/herbayulet/agent-memory
-cd agent-memory
+git clone https://github.com/herbayulet/lontar
+cd lontar
 python3 memory.py init
 python3 memory.py add "Decision: publish on Tuesdays" --tags posting --project drama
 python3 memory.py search "publish"
@@ -43,7 +43,7 @@ That is it. Your notes live in `~/.agent-harness/memory.db` (`%USERPROFILE%\.age
 Server command:
 
 ```
-python3 /absolute/path/to/agent-memory/memory.py serve
+python3 /absolute/path/to/lontar/memory.py serve
 ```
 
 ### Claude Desktop
@@ -58,7 +58,7 @@ Edit `claude_desktop_config.json`:
   "mcpServers": {
     "memory": {
       "command": "python3",
-      "args": ["/absolute/path/to/agent-memory/memory.py", "serve"]
+      "args": ["/absolute/path/to/lontar/memory.py", "serve"]
     }
   }
 }
@@ -75,7 +75,7 @@ In `~/.config/opencode/opencode.jsonc`:
   "mcp": {
     "memory": {
       "type": "local",
-      "command": ["python3", "/absolute/path/to/agent-memory/memory.py", "serve"]
+      "command": ["python3", "/absolute/path/to/lontar/memory.py", "serve"]
     }
   }
 }
@@ -88,6 +88,16 @@ Same stdio command. Cursor: `~/.cursor/mcp.json`. Zed: `settings.json`, section 
 ### ChatGPT desktop
 
 ChatGPT desktop talks to remote MCP endpoints, not local processes. For now, export Markdown and paste it into the chat. A small HTTP bridge is on the roadmap.
+
+### Remote assistants (HTTP)
+
+```bash
+python3 memory.py serve --http
+```
+
+It prints the URL and a token. The token is stored in `~/.agent-harness/http_token` and must be sent as `Authorization: Bearer <token>`. It binds to `127.0.0.1` only, so nothing is exposed to your network by default.
+
+ChatGPT desktop cannot reach localhost. To use it, put a public HTTPS tunnel in front of this server (for example `cloudflared tunnel --url http://127.0.0.1:8765`), then register that HTTPS URL as a connector with the bearer token.
 
 ## Platforms
 
@@ -139,7 +149,6 @@ python3 memory.py import-jsonl ./memory/catatan.jsonl
 
 ## Roadmap
 
-- HTTP bridge so ChatGPT desktop and mobile assistants can use the same memory.
 - Tag filters and saved searches.
 - Optional embedding search that still runs offline.
 - A one-file installer for people who never open a terminal.

@@ -13,11 +13,13 @@ usage:
   python3 harness/memory.py export --out harness/memori [--all]
   python3 harness/memory.py import-jsonl harness/memori/catatan.jsonl
   python3 harness/memory.py serve            # MCP stdio, untuk Claude Desktop, OpenCode, Cursor
+  python3 harness/memory.py serve --http     # MCP HTTP di 127.0.0.1:8765, untuk asisten jarak jauh
 
 Lokasi basis data: $AGENT_HARNESS_HOME/memory.db, bawaan ~/.agent-harness/memory.db
 """
-import argparse, hashlib, json, os, sqlite3, sys
+import argparse, hashlib, json, os, secrets, sqlite3, sys, threading
 from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HOME = Path(os.environ.get("AGENT_HARNESS_HOME", Path.home() / ".agent-harness"))
@@ -234,25 +236,16 @@ def mcp_call(name, args):
     raise ValueError(f"tool tidak dikenal: {name}")
 
 
-def serve():
-    """MCP stdio: satu pesan JSON-RPC per baris, sesuai transport stdio MCP."""
-    con = connect()
-    con.close()
-    for line in sys.stdin:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            msg = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        mid = msg.get("id")
-        method = msg.get("method", "")
-        if mid is None:
-            continue
+def rpc(msg):
+    """Satu pesan JSON-RPC jadi satu balasan. Notifikasi (tanpa id) tidak dibalas."""
+    mid = msg.get("id")
+    method = msg.get("method", "")
+    if mid is None:
+        return None
+    try:
         if method == "initialize":
             result = {"protocolVersion": MCP_VERSION, "capabilities": {"tools": {}},
-                      "serverInfo": {"name": "agent-harness-memory", "version": "0.1.0"}}
+                      "serverInfo": {"name": "lontar-memory", "version": "0.2.0"}}
         elif method == "tools/list":
             result = {"tools": TOOLS}
         elif method == "tools/call":
@@ -261,11 +254,99 @@ def serve():
         elif method == "ping":
             result = {}
         else:
-            print(json.dumps({"jsonrpc": "2.0", "id": mid,
-                              "error": {"code": -32601, "message": f"method tidak dikenal: {method}"}}),
-                  flush=True)
+            return {"jsonrpc": "2.0", "id": mid,
+                    "error": {"code": -32601, "message": f"method tidak dikenal: {method}"}}
+    except Exception as e:
+        return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32000, "message": str(e)}}
+    return {"jsonrpc": "2.0", "id": mid, "result": result}
+
+
+def serve():
+    """MCP stdio: satu pesan JSON-RPC per baris, sesuai transport stdio MCP."""
+    connect().close()
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
             continue
-        print(json.dumps({"jsonrpc": "2.0", "id": mid, "result": result}, ensure_ascii=False), flush=True)
+        try:
+            msg = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        out = rpc(msg)
+        if out:
+            print(json.dumps(out, ensure_ascii=False), flush=True)
+
+
+def token_path():
+    return HOME / "http_token"
+
+
+def get_token(create=True):
+    p = token_path()
+    if p.exists():
+        return p.read_text(encoding="utf-8").strip()
+    if not create:
+        return ""
+    t = secrets.token_urlsafe(24)
+    HOME.mkdir(parents=True, exist_ok=True)
+    p.write_text(t, encoding="utf-8")
+    try:
+        os.chmod(p, 0o600)
+    except OSError:
+        pass
+    return t
+
+
+def serve_http(host="127.0.0.1", port=8765):
+    """MCP Streamable HTTP: POST /mcp dengan JSON-RPC, balasan application/json.
+
+    Dilindungi token di ~/.agent-harness/http_token. Tanpa token, semua permintaan ditolak.
+    """
+    token = get_token()
+    connect().close()
+
+    class H(BaseHTTPRequestHandler):
+        def _json(self, code, payload):
+            raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _ok(self):
+            auth = self.headers.get("Authorization", "")
+            return auth == f"Bearer {token}"
+
+        def do_POST(self):
+            if self.path.rstrip("/") != "/mcp":
+                return self._json(404, {"error": "gunakan POST /mcp"})
+            if not self._ok():
+                return self._json(401, {"error": "token tidak sah. Lihat ~/.agent-harness/http_token"})
+            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                body = json.loads(self.rfile.read(n) or b"null")
+            except json.JSONDecodeError:
+                return self._json(400, {"error": "JSON rusak"})
+            if isinstance(body, list):
+                out = [r for r in (rpc(m) for m in body) if r]
+                return self._json(200, out)
+            out = rpc(body or {})
+            return self._json(200, out or {"jsonrpc": "2.0", "result": {}})
+
+        def do_GET(self):
+            if self.path.rstrip("/") == "/mcp":
+                return self._json(405, {"error": "aliran SSE belum didukung. Pakai POST /mcp"})
+            return self._json(404, {"error": "tidak ada"})
+
+        def log_message(self, *a):
+            pass
+
+    srv = ThreadingHTTPServer((host, port), H)
+    print(f"Lontar HTTP di http://{host}:{port}/mcp")
+    print(f"token: {token}")
+    print("taruh token di header: Authorization: Bearer <token>")
+    srv.serve_forever()
 
 
 # ---------- CLI ----------
@@ -285,6 +366,9 @@ def main():
     ap.add_argument("--db", default=str(Path.home() / ".local/share/beans-memory/memory.db"))
     ap.add_argument("--out", default="harness/memori")
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--http", action="store_true", help="serve: pakai HTTP, bukan stdio")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8765)
     a = ap.parse_args()
 
     if a.cmd == "init":
@@ -328,7 +412,10 @@ def main():
         print(f"impor selesai: {added} ditambah, {skipped} dilewati")
         return
     if a.cmd == "serve":
-        serve()
+        if a.http:
+            serve_http(a.host, a.port)
+        else:
+            serve()
         return
     sys.exit(__doc__)
 

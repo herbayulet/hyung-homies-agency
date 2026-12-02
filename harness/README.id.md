@@ -1,10 +1,10 @@
-# agent-memory
+# Lontar
 
 **Satu ingatan lokal untuk semua asisten AI.** Claude Desktop, OpenCode, Cursor, Zed, dan apa pun yang mendukung MCP bisa membaca dan menulis catatan yang sama.
 
 Tanpa cloud. Tanpa akun. Tanpa kunci API. Hanya pustaka bawaan Python.
 
-[![test](https://github.com/herbayulet/agent-memory/actions/workflows/test.yml/badge.svg)](https://github.com/herbayulet/agent-memory/actions/workflows/test.yml)
+[![test](https://github.com/herbayulet/lontar/actions/workflows/test.yml/badge.svg)](https://github.com/herbayulet/lontar/actions/workflows/test.yml)
 [![licensi: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/downloads/)
 
@@ -27,8 +27,8 @@ Satu berkas SQLite di mesinmu, disajikan ke semua asisten lewat server MCP lokal
 ## Mulai cepat
 
 ```bash
-git clone https://github.com/herbayulet/agent-memory
-cd agent-memory
+git clone https://github.com/herbayulet/lontar
+cd lontar
 python3 memory.py init
 python3 memory.py add "Keputusan: terbit tiap Selasa" --tags posting --project drama
 python3 memory.py search "terbit"
@@ -43,7 +43,7 @@ Selesai. Catatanmu ada di `~/.agent-harness/memory.db` (`%USERPROFILE%\.agent-ha
 Perintah servernya:
 
 ```
-python3 /path/penuh/agent-memory/memory.py serve
+python3 /path/penuh/lontar/memory.py serve
 ```
 
 ### Claude Desktop
@@ -58,7 +58,7 @@ Edit `claude_desktop_config.json`:
   "mcpServers": {
     "memory": {
       "command": "python3",
-      "args": ["/path/penuh/agent-memory/memory.py", "serve"]
+      "args": ["/path/penuh/lontar/memory.py", "serve"]
     }
   }
 }
@@ -75,7 +75,7 @@ Di `~/.config/opencode/opencode.jsonc`:
   "mcp": {
     "memory": {
       "type": "local",
-      "command": ["python3", "/path/penuh/agent-memory/memory.py", "serve"]
+      "command": ["python3", "/path/penuh/lontar/memory.py", "serve"]
     }
   }
 }
@@ -88,6 +88,16 @@ Perintah stdio yang sama. Cursor: `~/.cursor/mcp.json`. Zed: `settings.json`, ba
 ### ChatGPT desktop
 
 ChatGPT desktop memakai MCP jarak jauh, bukan proses lokal. Sementara pakai ekspor Markdown lalu tempel ke percakapan. Jembatan HTTP ada di rencana.
+
+### Asisten jarak jauh (HTTP)
+
+```bash
+python3 memory.py serve --http
+```
+
+Perintah ini menampilkan URL dan token. Token tersimpan di `~/.agent-harness/http_token` dan harus dikirim sebagai `Authorization: Bearer <token>`. Bawaannya hanya mengikat `127.0.0.1`, jadi tidak terbuka ke jaringanmu.
+
+ChatGPT desktop tidak bisa menjangkau localhost. Untuk memakainya, pasang terowongan HTTPS publik di depan server ini (misalnya `cloudflared tunnel --url http://127.0.0.1:8765`), lalu daftarkan URL HTTPS itu sebagai connector dengan bearer token.
 
 ## Platform
 
@@ -139,7 +149,6 @@ python3 memory.py import-jsonl ./memori/catatan.jsonl
 
 ## Rencana
 
-- Jembatan HTTP supaya ChatGPT desktop dan asisten ponsel bisa memakai ingatan yang sama.
 - Filter tag dan pencarian tersimpan.
 - Pencarian embedding opsional yang tetap jalan offline.
 - Pemasang satu berkas untuk orang yang tidak pernah membuka terminal.

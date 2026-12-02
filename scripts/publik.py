@@ -1,6 +1,6 @@
 """Susun folder siap publik dari harness/, lalu periksa kebocoran.
 
-usage: python3 -I scripts/publik.py [--out ~/agent-memory-publish]
+usage: python3 -I scripts/publik.py [--out ~/lontar-publish]
 
 Yang dilakukan:
 1. Menyalin berkas publik ke folder tujuan dengan susunan datar (memory.py di akar).
@@ -58,7 +58,7 @@ def scan(out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(Path.home() / "agent-memory-publish"))
+    ap.add_argument("--out", default=str(Path.home() / "lontar-publish"))
     a = ap.parse_args()
     out = Path(a.out)
     build(out)
@@ -79,7 +79,7 @@ def main():
     print("\nlangkah pemilik:")
     print(f"  cd {out}")
     print("  git init -b main && git add . && git commit -m \"initial commit\"")
-    print("  gh repo create agent-memory --public --source=. --push")
+    print("  gh repo create lontar --public --source=. --push")
     print("  # atau buat repo kosong di web, lalu: git remote add origin <url> && git push -u origin main")
 
 

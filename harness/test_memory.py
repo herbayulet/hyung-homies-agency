@@ -55,9 +55,44 @@ def main():
                            text=True, capture_output=True, env=env, timeout=60)
         out_lines = [json.loads(x) for x in r.stdout.splitlines() if x.strip()]
         assert len(out_lines) == 3, r.stdout + r.stderr
-        assert out_lines[0]["result"]["serverInfo"]["name"] == "agent-harness-memory"
+        assert out_lines[0]["result"]["serverInfo"]["name"] == "lontar-memory"
         assert any(t["name"] == "memory_search" for t in out_lines[1]["result"]["tools"])
         assert "Flow" in out_lines[2]["result"]["content"][0]["text"]
+
+        # HTTP: tanpa token ditolak, dengan token menjawab
+        import socket, time, urllib.request
+        s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+        proc = subprocess.Popen([sys.executable, "-I", str(HERE / "memory.py"), "serve",
+                                 "--http", "--port", str(port)],
+                                text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+        try:
+            for _ in range(50):
+                try:
+                    socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+                    break
+                except OSError:
+                    time.sleep(0.1)
+            token = (home / "http_token").read_text(encoding="utf-8").strip()
+            body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}).encode()
+
+            def post(auth=None):
+                req = urllib.request.Request(f"http://127.0.0.1:{port}/mcp", data=body,
+                                             headers={"Content-Type": "application/json"})
+                if auth:
+                    req.add_header("Authorization", f"Bearer {auth}")
+                try:
+                    with urllib.request.urlopen(req, timeout=5) as resp:
+                        return resp.status, json.loads(resp.read())
+                except urllib.error.HTTPError as e:
+                    return e.code, json.loads(e.read())
+
+            code, _ = post()
+            assert code == 401, code
+            code, payload = post(token)
+            assert code == 200 and payload["result"]["serverInfo"]["name"] == "lontar-memory", payload
+        finally:
+            proc.terminate()
+            proc.wait(timeout=10)
 
     print("selftest lulus")
 
