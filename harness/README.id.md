@@ -99,6 +99,24 @@ Perintah ini menampilkan URL dan token. Token tersimpan di `~/.agent-harness/htt
 
 ChatGPT desktop tidak bisa menjangkau localhost. Untuk memakainya, pasang terowongan HTTPS publik di depan server ini (misalnya `cloudflared tunnel --url http://127.0.0.1:8765`), lalu daftarkan URL HTTPS itu sebagai connector dengan bearer token.
 
+## Daftar tugas yang tidak bisa bohong
+
+Beri agen lima tugas, dia bisa menyelesaikan yang paling gampang lalu bilang selesai semua. Daftar ini mencegahnya: tugas ditandai selesai hanya kalau pemeriksa mesin bilang lulus.
+
+```bash
+python3 tasks.py add "Laporan klien siap" --check "test -f laporan.pdf" --project .
+python3 tasks.py add "Telepon akuntan" --manual --project .
+python3 tasks.py check
+python3 tasks.py report
+```
+
+- `check` menjalankan perintah di dalam proyek. Keluar 0 berarti lulus.
+- `done` menolak mengubah status kalau pemeriksanya gagal.
+- `--force` mencatat `forced`, bukan `done`, jadi jalan pintas karena terburu-buru tetap terlihat.
+- `report` menampilkan semua tugas dengan bukti dan keluar non-nol selama masih ada yang belum selesai.
+
+Agen sebaiknya membaca tabel itu dan mengulanginya, bukan menulis "semua selesai".
+
 ## Platform
 
 | | Linux | macOS | Windows |

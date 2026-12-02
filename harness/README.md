@@ -99,6 +99,24 @@ It prints the URL and a token. The token is stored in `~/.agent-harness/http_tok
 
 ChatGPT desktop cannot reach localhost. To use it, put a public HTTPS tunnel in front of this server (for example `cloudflared tunnel --url http://127.0.0.1:8765`), then register that HTTPS URL as a connector with the bearer token.
 
+## Task ledger that cannot lie
+
+Hand an agent five tasks and it may finish the easy one and call it done. This ledger fixes that: a task is marked done only when a machine check says so.
+
+```bash
+python3 tasks.py add "Client report ready" --check "test -f report.pdf" --project .
+python3 tasks.py add "Call the accountant" --manual --project .
+python3 tasks.py check
+python3 tasks.py report
+```
+
+- `check` runs the command inside the project. Exit code 0 means pass.
+- `done` refuses to change the status if the check fails.
+- `--force` records `forced`, never `done`, so a pressured shortcut stays visible.
+- `report` prints every task with evidence and exits non-zero while anything is unfinished.
+
+Agents should read the table and repeat it instead of writing "all complete".
+
 ## Platforms
 
 | | Linux | macOS | Windows |
