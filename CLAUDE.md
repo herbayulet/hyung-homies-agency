@@ -61,6 +61,17 @@ Belum ada: penjadwal pemicu bangun 24 jam, pembaca performa YouTube/Facebook, se
 - `keputusan/`: catatan keputusan bertanggal, satu berkas per keputusan.
 - `docs/catatan/`: review keamanan repo asal, evaluasi repo pembanding, rencana OpenCode dan server.
 
+## Hemat token (wajib)
+
+Diukur 2 Desember 2026: satu pertanyaan sebaris di repo ini memakai sekitar 25.000 token input karena konteks dan alat. Karena itu:
+
+1. Cari dulu dengan `tokensave_context` atau `tokensave_search`. Baca berkas utuh hanya kalau graf tidak menjawab.
+2. Berkas panjang dibaca dengan `offset` dan `limit`, bukan sekaligus.
+3. Subagent mengembalikan ringkasan maksimal 200 kata plus daftar berkas yang disentuh. Jangan menyalin transkrip.
+4. Ubah kode dengan `edit`, jangan menulis ulang berkas utuh. Jalankan `gerbang.py` atau tes sebelum meminta model memeriksa.
+5. Tugas selesai ditutup dengan satu `memory_note` berisi fakta baru, bukan ringkasan percakapan.
+6. Kalau jawabannya data, keluarkan JSON atau tabel. Prosa hanya untuk keputusan dan alasan.
+
 ## Cara bekerja
 
 Satu perubahan per cabang `auto/<tanggal>-<slug>`. Jalankan `python3 -I scripts/gerbang.py` sebelum menyerahkan. Penulis tidak meninjau pekerjaannya sendiri (QA, keamanan, peninjau terpisah). Laporan ke pemilik lewat `scripts/telegram_bot.py kirim`.
