@@ -1,47 +1,50 @@
-# Portable agent memory
+# agent-memory
 
-One local memory that several assistants can read: Claude Desktop, OpenCode, Cursor, Zed, and anything else that speaks MCP. Python standard library only. No cloud, no account, no API key.
+**One local memory for every AI assistant.** Claude Desktop, OpenCode, Cursor, Zed, and anything else that speaks MCP can read and write the same notes.
 
-## What it does
+No cloud. No account. No API key. Python standard library only.
 
-- Stores notes in one SQLite file with full-text search.
-- Serves them to assistants through a local MCP server over stdio.
-- Imports your existing beans-memory notes.
-- Exports a public-safe Markdown and JSONL copy that you can commit or move to another machine.
-- Runs on Linux, macOS, and Windows with Python 3.10 or newer.
+[![test](https://github.com/herbayulet/agent-memory/actions/workflows/test.yml/badge.svg)](https://github.com/herbayulet/agent-memory/actions/workflows/test.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/downloads/)
 
-## Install
+Bahasa Indonesia: [README.id.md](README.id.md)
+
+## The problem
+
+Every assistant keeps its own memory. Claude remembers one thing, ChatGPT another, your editor a third. You repeat yourself, and the context you built last month is gone.
+
+## The fix
+
+One SQLite file on your machine, served to every assistant through a local MCP server.
+
+- **Search that works.** Full-text search, not substring guessing.
+- **Private by default.** Each note is `private` unless you mark it `public`.
+- **Safe export.** One command produces Markdown for humans and JSONL for re-import. Private notes never leave.
+- **No lock-in.** Plain SQLite, plain Markdown, plain JSON. Read it with any tool.
+- **No dependencies.** No pip install, no virtualenv. Python 3.10 or newer.
+
+## Quick start
 
 ```bash
-git clone <your-fork-or-repo> agent-harness
-cd agent-harness
-python3 harness/memory.py init
+git clone https://github.com/herbayulet/agent-memory
+cd agent-memory
+python3 memory.py init
+python3 memory.py add "Decision: publish on Tuesdays" --tags posting --project drama
+python3 memory.py search "publish"
 ```
 
 Windows: use `python` instead of `python3`.
 
-Default database: `~/.agent-harness/memory.db` (`%USERPROFILE%\.agent-harness\memory.db` on Windows). Change it with the `AGENT_HARNESS_HOME` environment variable.
+That is it. Your notes live in `~/.agent-harness/memory.db` (`%USERPROFILE%\.agent-harness\memory.db` on Windows).
 
-## Use from the terminal
+## Connect an assistant
 
-```bash
-python3 harness/memory.py add "Decision: publish on Tuesdays" --tags posting --project drama
-python3 harness/memory.py add "Client prefers shorts" --project drama --visibility public
-python3 harness/memory.py search "publish"
-python3 harness/memory.py list --limit 20
-python3 harness/memory.py get 12
-python3 harness/memory.py stats
-```
-
-## Connect an assistant (MCP)
-
-The server command is:
+Server command:
 
 ```
-python3 /absolute/path/to/agent-harness/harness/memory.py serve
+python3 /absolute/path/to/agent-memory/memory.py serve
 ```
-
-Use an absolute path. On Windows use `python` and forward slashes or escaped backslashes.
 
 ### Claude Desktop
 
@@ -55,7 +58,7 @@ Edit `claude_desktop_config.json`:
   "mcpServers": {
     "memory": {
       "command": "python3",
-      "args": ["/absolute/path/to/agent-harness/harness/memory.py", "serve"]
+      "args": ["/absolute/path/to/agent-memory/memory.py", "serve"]
     }
   }
 }
@@ -65,14 +68,14 @@ Restart Claude Desktop. Four tools appear: `memory_add`, `memory_search`, `memor
 
 ### OpenCode
 
-Add to `~/.config/opencode/opencode.jsonc`:
+In `~/.config/opencode/opencode.jsonc`:
 
 ```jsonc
 {
   "mcp": {
     "memory": {
       "type": "local",
-      "command": ["python3", "/absolute/path/to/agent-harness/harness/memory.py", "serve"]
+      "command": ["python3", "/absolute/path/to/agent-memory/memory.py", "serve"]
     }
   }
 }
@@ -80,64 +83,75 @@ Add to `~/.config/opencode/opencode.jsonc`:
 
 ### Cursor and Zed
 
-Both accept the same MCP stdio command. Add it where their MCP settings live: Cursor `~/.cursor/mcp.json`, Zed `settings.json` under `context_servers`.
+Same stdio command. Cursor: `~/.cursor/mcp.json`. Zed: `settings.json`, section `context_servers`.
 
 ### ChatGPT desktop
 
-ChatGPT desktop connects to remote MCP endpoints, not local stdio processes. Two options:
+ChatGPT desktop talks to remote MCP endpoints, not local processes. For now, export Markdown and paste it into the chat. A small HTTP bridge is on the roadmap.
 
-1. Use the Markdown export and paste it into the conversation.
-2. Put a small remote bridge in front of this server later. Not included here.
+## Platforms
 
-## Import from beans-memory
+| | Linux | macOS | Windows |
+|---|---|---|---|
+| Tested in CI | yes | yes | yes |
+| Python 3.10+ | yes | yes | yes |
+| MCP stdio | yes | yes | yes |
 
-If you already use the beans-memory plugin for OpenCode:
+## Everyday commands
 
 ```bash
-python3 harness/memory.py import-beans
-python3 harness/memory.py import-beans --db /custom/path/memory.db --project myproject
+python3 memory.py add "text" --tags a,b --project work --visibility public
+python3 memory.py search "query" --project work --limit 5
+python3 memory.py list --limit 20
+python3 memory.py get 12
+python3 memory.py stats
 ```
 
-The database is opened read-only. Duplicates are skipped by content hash.
+## Migrate from beans-memory
 
-## Export safely
+Already using the beans-memory plugin for OpenCode?
 
 ```bash
-python3 harness/memory.py export --out ./memori
+python3 memory.py import-beans
 ```
 
-Only notes marked `--visibility public` are exported by default. That produces `catatan.md` for humans and `catatan.jsonl` for re-import.
+The database is opened read-only, duplicates are skipped by content hash.
 
-To export everything (local backup only, never publish):
+## Export
 
 ```bash
-python3 harness/memory.py export --out ./backup --all
+python3 memory.py export --out ./memory
 ```
 
-Import anywhere:
+Produces `catatan.md` and `catatan.jsonl` with public notes only.
 
 ```bash
-python3 harness/memory.py import-jsonl ./memori/catatan.jsonl
+python3 memory.py export --out ./backup --all     # local backup, do not publish
+python3 memory.py import-jsonl ./memory/catatan.jsonl
 ```
 
 ## Privacy
 
 - Everything stays on your machine. No telemetry.
-- Notes are private unless you pass `--visibility public`.
-- Export refuses nothing, so check the folder before committing it. The command prints how many notes went out.
-- Do not commit `memory.db`. It is binary and may hold private notes.
+- Notes are private unless marked `public`.
+- Do not commit `memory.db`. Binary, and it may hold private notes.
+- Check the export folder before you push it anywhere.
 
-## Troubleshooting
+## Roadmap
 
-- `no such module: mcp` never appears: this server does not need the MCP SDK.
-- Tools do not appear: use an absolute path, restart the app, and check that `python3` is the same interpreter that can run the command in a terminal.
-- Empty search: try a shorter query. Search uses full-text matching, then falls back to substring matching.
-- Windows path errors: wrap the script path in forward slashes, for example `C:/tools/agent-harness/harness/memory.py`.
+- HTTP bridge so ChatGPT desktop and mobile assistants can use the same memory.
+- Tag filters and saved searches.
+- Optional embedding search that still runs offline.
+- A one-file installer for people who never open a terminal.
 
 ## Test
 
 ```bash
-python3 harness/test_memory.py
+python3 test_memory.py
 ```
 
-The test creates a temporary database, adds notes, checks duplicate handling, verifies that private notes stay out of the export, and exercises the MCP handshake.
+The same test runs on Linux, macOS, and Windows in CI.
+
+## License
+
+MIT.

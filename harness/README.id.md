@@ -1,47 +1,50 @@
-# Ingatan agen portabel
+# agent-memory
 
-Satu ingatan lokal yang bisa dibaca beberapa asisten sekaligus: Claude Desktop, OpenCode, Cursor, Zed, dan apa pun yang mendukung MCP. Hanya memakai pustaka bawaan Python. Tanpa cloud, tanpa akun, tanpa kunci API.
+**Satu ingatan lokal untuk semua asisten AI.** Claude Desktop, OpenCode, Cursor, Zed, dan apa pun yang mendukung MCP bisa membaca dan menulis catatan yang sama.
 
-## Fungsinya
+Tanpa cloud. Tanpa akun. Tanpa kunci API. Hanya pustaka bawaan Python.
 
-- Menyimpan catatan dalam satu berkas SQLite dengan pencarian teks penuh.
-- Menyajikannya ke asisten lewat server MCP lokal (stdio).
-- Mengimpor catatan beans-memory yang sudah ada.
-- Mengekspor salinan aman untuk publik dalam bentuk Markdown dan JSONL, bisa di-commit atau dipindah ke mesin lain.
-- Jalan di Linux, macOS, dan Windows dengan Python 3.10 ke atas.
+[![test](https://github.com/herbayulet/agent-memory/actions/workflows/test.yml/badge.svg)](https://github.com/herbayulet/agent-memory/actions/workflows/test.yml)
+[![licensi: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/downloads/)
 
-## Pasang
+English: [README.md](README.md)
+
+## Masalahnya
+
+Tiap asisten menyimpan ingatannya sendiri. Claude ingat satu hal, ChatGPT lain, editor ketiga. Kamu mengulang hal yang sama, dan konteks yang susah payah dibangun bulan lalu hilang.
+
+## Solusinya
+
+Satu berkas SQLite di mesinmu, disajikan ke semua asisten lewat server MCP lokal.
+
+- **Pencarian yang benar.** Teks penuh, bukan tebak-tebakan potongan kata.
+- **Privat secara bawaan.** Tiap catatan `private` kecuali kamu tandai `public`.
+- **Ekspor yang aman.** Satu perintah menghasilkan Markdown untuk manusia dan JSONL untuk impor ulang. Catatan privat tidak pernah keluar.
+- **Tidak terkunci.** SQLite biasa, Markdown biasa, JSON biasa. Bisa dibaca alat apa pun.
+- **Tanpa dependensi.** Tidak perlu pip install, tidak perlu virtualenv. Cukup Python 3.10 ke atas.
+
+## Mulai cepat
 
 ```bash
-git clone <repo-kamu> agent-harness
-cd agent-harness
-python3 harness/memory.py init
+git clone https://github.com/herbayulet/agent-memory
+cd agent-memory
+python3 memory.py init
+python3 memory.py add "Keputusan: terbit tiap Selasa" --tags posting --project drama
+python3 memory.py search "terbit"
 ```
 
 Di Windows pakai `python`, bukan `python3`.
 
-Basis data bawaan: `~/.agent-harness/memory.db` (`%USERPROFILE%\.agent-harness\memory.db` di Windows). Ubah dengan variabel lingkungan `AGENT_HARNESS_HOME`.
+Selesai. Catatanmu ada di `~/.agent-harness/memory.db` (`%USERPROFILE%\.agent-harness\memory.db` di Windows).
 
-## Pakai dari terminal
-
-```bash
-python3 harness/memory.py add "Keputusan: terbit tiap Selasa" --tags posting --project drama
-python3 harness/memory.py add "Klien lebih suka video pendek" --project drama --visibility public
-python3 harness/memory.py search "terbit"
-python3 harness/memory.py list --limit 20
-python3 harness/memory.py get 12
-python3 harness/memory.py stats
-```
-
-## Sambungkan ke asisten (MCP)
+## Sambungkan ke asisten
 
 Perintah servernya:
 
 ```
-python3 /path/penuh/agent-harness/harness/memory.py serve
+python3 /path/penuh/agent-memory/memory.py serve
 ```
-
-Pakai path absolut. Di Windows pakai `python` dan garis miring depan atau backslash yang di-escape.
 
 ### Claude Desktop
 
@@ -55,7 +58,7 @@ Edit `claude_desktop_config.json`:
   "mcpServers": {
     "memory": {
       "command": "python3",
-      "args": ["/path/penuh/agent-harness/harness/memory.py", "serve"]
+      "args": ["/path/penuh/agent-memory/memory.py", "serve"]
     }
   }
 }
@@ -65,14 +68,14 @@ Tutup dan buka ulang Claude Desktop. Empat alat muncul: `memory_add`, `memory_se
 
 ### OpenCode
 
-Tambahkan ke `~/.config/opencode/opencode.jsonc`:
+Di `~/.config/opencode/opencode.jsonc`:
 
 ```jsonc
 {
   "mcp": {
     "memory": {
       "type": "local",
-      "command": ["python3", "/path/penuh/agent-harness/harness/memory.py", "serve"]
+      "command": ["python3", "/path/penuh/agent-memory/memory.py", "serve"]
     }
   }
 }
@@ -80,63 +83,75 @@ Tambahkan ke `~/.config/opencode/opencode.jsonc`:
 
 ### Cursor dan Zed
 
-Keduanya menerima perintah MCP stdio yang sama. Tambahkan di tempat pengaturan MCP masing-masing: Cursor `~/.cursor/mcp.json`, Zed `settings.json` bagian `context_servers`.
+Perintah stdio yang sama. Cursor: `~/.cursor/mcp.json`. Zed: `settings.json`, bagian `context_servers`.
 
 ### ChatGPT desktop
 
-ChatGPT desktop menyambung ke MCP jarak jauh, bukan proses lokal. Dua pilihan:
+ChatGPT desktop memakai MCP jarak jauh, bukan proses lokal. Sementara pakai ekspor Markdown lalu tempel ke percakapan. Jembatan HTTP ada di rencana.
 
-1. Pakai hasil ekspor Markdown, tempel ke percakapan.
-2. Pasang jembatan jarak jauh di depan server ini nanti. Belum disertakan di sini.
+## Platform
 
-## Impor dari beans-memory
+| | Linux | macOS | Windows |
+|---|---|---|---|
+| Diuji di CI | ya | ya | ya |
+| Python 3.10+ | ya | ya | ya |
+| MCP stdio | ya | ya | ya |
 
-Kalau kamu memakai plugin beans-memory untuk OpenCode:
+## Perintah harian
 
 ```bash
-python3 harness/memory.py import-beans
-python3 harness/memory.py import-beans --db /path/lain/memory.db --project proyekku
+python3 memory.py add "teks" --tags a,b --project kerja --visibility public
+python3 memory.py search "kueri" --project kerja --limit 5
+python3 memory.py list --limit 20
+python3 memory.py get 12
+python3 memory.py stats
 ```
 
-Basis data dibuka hanya-baca. Duplikat dilewati berdasarkan hash isi.
+## Pindah dari beans-memory
 
-## Ekspor dengan aman
+Sudah memakai plugin beans-memory untuk OpenCode?
 
 ```bash
-python3 harness/memory.py export --out ./memori
+python3 memory.py import-beans
 ```
 
-Bawaannya hanya mengekspor catatan bertanda `--visibility public`. Hasilnya `catatan.md` untuk manusia dan `catatan.jsonl` untuk impor ulang.
+Basis data dibuka hanya-baca, duplikat dilewati berdasarkan hash isi.
 
-Untuk mengekspor semua (hanya untuk cadangan lokal, jangan dipublikasikan):
+## Ekspor
 
 ```bash
-python3 harness/memory.py export --out ./cadangan --all
+python3 memory.py export --out ./memori
 ```
 
-Impor di mesin lain:
+Menghasilkan `catatan.md` dan `catatan.jsonl` berisi catatan publik saja.
 
 ```bash
-python3 harness/memory.py import-jsonl ./memori/catatan.jsonl
+python3 memory.py export --out ./cadangan --all    # cadangan lokal, jangan dipublikasikan
+python3 memory.py import-jsonl ./memori/catatan.jsonl
 ```
 
 ## Privasi
 
-- Semua tersimpan di mesinmu. Tidak ada telemetri.
-- Catatan bersifat privat kecuali diberi `--visibility public`.
-- Periksa folder hasil ekspor sebelum commit. Perintahnya menampilkan jumlah catatan yang keluar.
-- Jangan commit `memory.db`. Bentuknya biner dan bisa memuat catatan pribadi.
+- Semua tersimpan di mesinmu. Tanpa telemetri.
+- Catatan privat kecuali ditandai `public`.
+- Jangan commit `memory.db`. Biner, dan bisa memuat catatan pribadi.
+- Periksa folder ekspor sebelum di-push ke mana pun.
 
-## Kalau ada masalah
+## Rencana
 
-- Alat tidak muncul: pakai path absolut, tutup buka ulang aplikasi, dan pastikan `python3` yang dipakai sama dengan yang jalan di terminal.
-- Pencarian kosong: coba kata yang lebih pendek. Pencarian memakai teks penuh, lalu jatuh ke pencocokan sebagian.
-- Error path di Windows: tulis path dengan garis miring depan, misalnya `C:/tools/agent-harness/harness/memory.py`.
+- Jembatan HTTP supaya ChatGPT desktop dan asisten ponsel bisa memakai ingatan yang sama.
+- Filter tag dan pencarian tersimpan.
+- Pencarian embedding opsional yang tetap jalan offline.
+- Pemasang satu berkas untuk orang yang tidak pernah membuka terminal.
 
 ## Uji
 
 ```bash
-python3 harness/test_memory.py
+python3 test_memory.py
 ```
 
-Tes membuat basis data sementara, menambah catatan, memeriksa duplikat, memastikan catatan privat tidak ikut ekspor, dan menguji jabat tangan MCP.
+Tes yang sama berjalan di Linux, macOS, dan Windows lewat CI.
+
+## Lisensi
+
+MIT.
