@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "harness"
 FILES = ["memory.py", "tasks.py", "project.py", "dashboard.py", "local.py", "coach.py", "arena.py", "blueprint.py", "news.py", "lontar.py", "install.py", "setup.py", "test_memory.py", "test_tasks.py", "test_project.py", "test_dashboard.py", "test_local.py", "test_coach.py", "test_arena.py", "test_blueprint.py", "test_news.py", "test_install.py", "test_cli.py", "test_setup.py", "LICENSE", "README.md", "README.id.md", ".gitignore"]
-DIRS = [".github", "examples"]
+DIRS = [".github", "examples", "assets"]
 BAD = [
     (re.compile(r"/home/[a-z][\w.-]*/"), "path rumah Linux"),
     (re.compile(r"[A-Z]:\\\\Users\\\\", re.I), "path rumah Windows"),
@@ -27,6 +27,8 @@ TEXT_EXT = {".py", ".md", ".jsonl", ".yml", ".yaml", ".txt", ".json"}
 
 
 def build(out):
+    if (out / ".git").exists():
+        sys.exit(f"{out} adalah repo git. Pakai --out lain, atau hapus sendiri kalau memang mau dibuat ulang.")
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
