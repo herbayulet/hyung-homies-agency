@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "harness"
-FILES = ["memory.py", "tasks.py", "project.py", "dashboard.py", "local.py", "coach.py", "arena.py", "blueprint.py", "news.py", "lontar.py", "install.py", "test_memory.py", "test_tasks.py", "test_project.py", "test_dashboard.py", "test_local.py", "test_coach.py", "test_arena.py", "test_blueprint.py", "test_news.py", "test_install.py", "test_cli.py", "LICENSE", "README.md", "README.id.md", ".gitignore"]
+FILES = ["memory.py", "tasks.py", "project.py", "dashboard.py", "local.py", "coach.py", "arena.py", "blueprint.py", "news.py", "lontar.py", "install.py", "setup.py", "test_memory.py", "test_tasks.py", "test_project.py", "test_dashboard.py", "test_local.py", "test_coach.py", "test_arena.py", "test_blueprint.py", "test_news.py", "test_install.py", "test_cli.py", "test_setup.py", "LICENSE", "README.md", "README.id.md", ".gitignore"]
 DIRS = [".github", "examples"]
 BAD = [
     (re.compile(r"/home/[a-z][\w.-]*/"), "path rumah Linux"),
@@ -68,12 +68,12 @@ def main():
         for x in bad:
             print(" -", x)
         sys.exit(1)
-    r = subprocess.run([sys.executable, "-I", str(out / "test_memory.py")], cwd=out, text=True,
-                       capture_output=True)
-    if r.returncode != 0:
-        print("GAGAL, tes tidak lulus di folder hasil:")
-        print((r.stdout + r.stderr)[-800:])
-        sys.exit(1)
+    for test in sorted(out.glob("test_*.py")):
+        r = subprocess.run([sys.executable, "-I", str(test)], cwd=out, text=True, capture_output=True)
+        if r.returncode != 0:
+            print(f"GAGAL, tes tidak lulus: {test.name}")
+            print((r.stdout + r.stderr)[-800:])
+            sys.exit(1)
     print(f"siap publik: {out}")
     print("tes lulus, tidak ada path pribadi atau token yang ikut")
     print("\nlangkah pemilik:")
