@@ -147,6 +147,16 @@ python3 local.py
 
 Membaca RAM dan VRAM, lalu mencetak kelas ukuran dan perintah Ollama yang masuk akal. Tidak mengunduh apa pun. Model MoE disebut terpisah karena semua bobot tetap dimuat, walaupun hanya sebagian aktif per token.
 
+## Pelatih: perbaiki skill lewat uji
+
+```bash
+python3 coach.py --skill skill.md --tasks tasks.json --out runs/hari-ini
+```
+
+Menjalankan tugas dengan skill sekarang, meminta model menulis ulang skill dari kegagalannya, lalu menyimpan hanya kalau skor validasi naik. Tugas latih dan validasi dipisah, jadi skill tidak bisa menghafal pemeriksa. Hasilnya `skill.best.md` plus riwayat skor.
+
+CLI agen apa pun bisa dipakai: berikan `--cmd` dan taruh `$COACH_PROMPT` di posisi prompt.
+
 ## Platform
 
 | | Linux | macOS | Windows |

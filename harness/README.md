@@ -147,6 +147,16 @@ python3 local.py
 
 It reads RAM and VRAM, then prints a size class and an Ollama command that fits. No download, no configuration. MoE models are mentioned separately because they load all parameters even though only a few are active per token.
 
+## Coach: make a skill better with tests
+
+```bash
+python3 coach.py --skill skill.md --tasks tasks.json --out runs/today
+```
+
+It runs your tasks with the current skill, asks the model to rewrite the skill from its failures, then keeps the rewrite only when the validation score improves. Train and validation sets are separate, so the skill cannot just memorise the checks. Output: `skill.best.md` plus a score history.
+
+Any agent CLI works: pass `--cmd` and use `$COACH_PROMPT` where the prompt goes.
+
 ## Platforms
 
 | | Linux | macOS | Windows |
