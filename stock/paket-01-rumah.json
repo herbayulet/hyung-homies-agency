@@ -1,0 +1,62 @@
+[
+ {
+  "id": "house-01",
+  "title": "Weathered white wooden house with warm lit windows at dusk, rural America",
+  "prompt": "Photorealistic wide shot of an old white clapboard two storey house at dusk, peeling paint, two warm yellow windows glowing, bare trees, wet dirt road in front, overcast blue grey sky, documentary realism, muted colours, no people, no text, no watermark, 4k detail",
+  "keywords": ["old house", "rural america", "dusk", "abandoned", "wooden house", "porch", "small town", "evening", "nostalgia", "poverty", "architecture", "facade", "weathered", "glowing window", "countryside", "southern gothic", "real estate", "home", "moody", "twilight", "film look", "documentary", "background", "landscape", "rural decay", "clapboard", "two storey", "dirt road", "overcast", "cinematic"]
+ },
+ {
+  "id": "house-02",
+  "title": "Cracked wooden front steps of an old rural home, close view",
+  "prompt": "Photorealistic close shot of cracked wooden front steps of an old rural house, chipped green paint on the door, worn boards, scattered dry leaves, soft dusk light, shallow depth of field, documentary realism, muted colours, no people, no text, no watermark",
+  "keywords": ["front steps", "old door", "green door", "cracked wood", "porch", "rural home", "decay", "texture", "detail", "entrance", "house exterior", "weathered", "chipped paint", "leaves", "dusk", "documentary", "rustic", "poverty", "architecture detail", "doorway", "close up", "background", "moody", "small town", "american south", "wooden boards", "age", "repair", "home", "cinematic"]
+ },
+ {
+  "id": "house-03",
+  "title": "Empty old kitchen with worn table and hanging bulb, evening light",
+  "prompt": "Photorealistic interior of an old working class kitchen in the evening, worn wooden table, faded cabinets, single hanging light bulb, peeling wallpaper, one window with blue dusk light, warm and cold contrast, documentary realism, muted colours, no people, no text, no watermark",
+  "keywords": ["old kitchen", "vintage kitchen", "empty room", "hanging bulb", "worn table", "faded cabinets", "peeling wallpaper", "evening", "interior", "poverty", "rural home", "domestic", "nostalgia", "warm light", "cold light", "documentary", "moody", "background", "kitchen table", "wooden", "small house", "working class", "realism", "atmosphere", "home interior", "still life", "quiet", "abandoned", "film look", "cinematic"]
+ },
+ {
+  "id": "house-04",
+  "title": "Narrow hallway in an old house lit by one warm bulb",
+  "prompt": "Photorealistic interior of a narrow hallway in an old house, worn floorboards, faded floral wallpaper, one warm bulb overhead, deep shadows at the far end, doorway to a dark room, documentary realism, muted colours, no people, no text, no watermark",
+  "keywords": ["hallway", "old house interior", "corridor", "warm bulb", "shadows", "wallpaper", "wooden floor", "doorway", "dark", "mystery", "domestic", "poverty", "nostalgia", "atmosphere", "documentary", "moody", "background", "empty", "narrow", "vintage home", "interior design", "film look", "cinematic", "quiet", "eerie", "residential", "hall", "perspective", "light", "texture"]
+ },
+ {
+  "id": "house-05",
+  "title": "Rain on a window of an old house with blurred warm light outside",
+  "prompt": "Photorealistic close shot of rain drops on an old window pane, blurred warm light outside, cracked putty and worn frame, cold blue and warm amber contrast, shallow depth of field, documentary realism, no people, no text, no watermark",
+  "keywords": ["rain window", "raindrops", "old window", "warm light", "bokeh", "weather", "melancholy", "mood", "glass", "texture", "background", "cinematic", "film look", "cold", "evening", "home", "rural", "atmosphere", "detail", "close up", "blur", "amber", "blue", "sad", "quiet", "domestic", "rainy day", "window frame", "nostalgia", "abstract"]
+ },
+ {
+  "id": "house-06",
+  "title": "Overgrown backyard of an old rural house in soft morning light",
+  "prompt": "Photorealistic view of an overgrown backyard behind an old rural house, tall grass, rusted fence, fallen branch, soft morning light through trees, documentary realism, muted colours, no people, no text, no watermark",
+  "keywords": ["backyard", "overgrown", "tall grass", "old house", "rural", "morning light", "fence", "rust", "garden", "neglected", "nature", "outdoors", "countryside", "quiet", "atmosphere", "documentary", "background", "green", "decay", "home", "yard", "trees", "shadow", "peaceful", "melancholy", "season", "spring", "texture", "landscape", "cinematic"]
+ },
+ {
+  "id": "house-07",
+  "title": "Old mailbox and dirt driveway on a quiet country road",
+  "prompt": "Photorealistic shot of a rusty mailbox on a wooden post beside a dirt driveway, old rural house soft in the background, late afternoon light, dust in the air, documentary realism, muted colours, no people, no text, no watermark",
+  "keywords": ["mailbox", "dirt road", "driveway", "country road", "rural", "rusty", "wooden post", "afternoon", "dust", "small town", "america", "countryside", "quiet", "nostalgia", "old house", "background", "travel", "road trip", "letter", "mail", "lonely", "summer", "dry", "landscape", "documentary", "moody", "cinematic", "film look", "distance", "journey"]
+ },
+ {
+  "id": "house-08",
+  "title": "Peeling paint texture on an old wooden wall, abstract background",
+  "prompt": "Photorealistic macro texture of peeling white and green paint on old wooden boards, cracks, grain, soft daylight, abstract background, high detail, documentary realism, no people, no text, no watermark",
+  "keywords": ["peeling paint", "texture", "wood", "abstract", "background", "grunge", "old wall", "cracks", "white paint", "green paint", "detail", "macro", "surface", "weathered", "distressed", "design", "overlay", "pattern", "decay", "age", "material", "boards", "close up", "art", "backdrop", "rustic", "vintage", "wall", "paint", "texture background"]
+ },
+ {
+  "id": "house-09",
+  "title": "Silhouette of a bare tree against a grey evening sky",
+  "prompt": "Photorealistic silhouette of a bare tree against a flat grey blue evening sky, empty field below, minimal composition, negative space, documentary realism, no people, no text, no watermark",
+  "keywords": ["bare tree", "silhouette", "grey sky", "evening", "minimal", "negative space", "field", "winter", "lonely", "mood", "background", "landscape", "nature", "quiet", "melancholy", "atmosphere", "abstract", "sky", "branches", "dark", "moody", "cinematic", "simple", "calm", "empty", "rural", "outdoors", "season", "cold", "design"]
+ },
+ {
+  "id": "house-10",
+  "title": "Warm window light in a dark house seen from the street",
+  "prompt": "Photorealistic night view from a street of a dark old house with one warm lit window, wet asphalt reflections, cold blue night, documentary realism, muted colours, no people, no text, no watermark",
+  "keywords": ["night house", "lit window", "street", "wet asphalt", "reflection", "dark", "warm light", "cold blue", "mystery", "home", "evening", "neighbourhood", "small town", "atmosphere", "cinematic", "film look", "rural", "quiet", "lonely", "mood", "background", "exterior", "night", "glow", "rain", "urban", "suburb", "winter", "documentary", "story"]
+ }
+]
