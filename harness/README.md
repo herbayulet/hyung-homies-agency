@@ -139,6 +139,14 @@ python3 dashboard.py --out dashboard.html
 
 One static file with every project's task table and the latest notes. Open it in any browser. No server, no external assets, all values escaped.
 
+## Which local model fits this machine?
+
+```bash
+python3 local.py
+```
+
+It reads RAM and VRAM, then prints a size class and an Ollama command that fits. No download, no configuration. MoE models are mentioned separately because they load all parameters even though only a few are active per token.
+
 ## Platforms
 
 | | Linux | macOS | Windows |

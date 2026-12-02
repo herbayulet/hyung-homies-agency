@@ -139,6 +139,14 @@ python3 dashboard.py --out dashboard.html
 
 Satu berkas statis berisi tabel tugas tiap proyek dan catatan terbaru. Buka di peramban apa pun. Tanpa server, tanpa aset luar, semua nilai di-escape.
 
+## Model lokal apa yang cocok untuk mesin ini?
+
+```bash
+python3 local.py
+```
+
+Membaca RAM dan VRAM, lalu mencetak kelas ukuran dan perintah Ollama yang masuk akal. Tidak mengunduh apa pun. Model MoE disebut terpisah karena semua bobot tetap dimuat, walaupun hanya sebagian aktif per token.
+
 ## Platform
 
 | | Linux | macOS | Windows |
