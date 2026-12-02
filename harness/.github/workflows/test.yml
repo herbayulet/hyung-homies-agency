@@ -28,3 +28,4 @@ jobs:
           python test_arena.py
           python test_install.py
           python test_cli.py
+          python test_blueprint.py

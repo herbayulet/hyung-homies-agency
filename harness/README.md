@@ -167,6 +167,19 @@ It compares three things on the same validation tasks: the original skill, the s
 
 The opponent is any command that reads `COACH_TASKS` and `COACH_SKILL` and writes its result to `COACH_OUT`, so a SkillOpt adapter can be plugged in without changing this repo. No head-to-head has been run yet; the README will only claim a win after `arena.json` says so.
 
+## Design documents with a completeness gate
+
+```bash
+python3 blueprint.py new --out docs/blueprint --name "My App"
+python3 blueprint.py check --dir docs/blueprint
+```
+
+Creates fourteen skeletons: BRD, PRD, SRS, SAD, HLD, LLD, DDD, API, UIUX, TDD, TESTPLAN, DEVPLAN, RUNBOOK, DRP. Each has its required sections. `check` fails while any section is missing or still empty, so "the docs are done" becomes a machine answer, not an opinion. Wire it into the task ledger:
+
+```bash
+python3 tasks.py add "Design docs complete" --check "python3 blueprint.py check --dir docs/blueprint"
+```
+
 ## Platforms
 
 | | Linux | macOS | Windows |

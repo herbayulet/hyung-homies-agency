@@ -167,6 +167,19 @@ Membandingkan tiga hal di tugas validasi yang sama: skill asli, skill hasil pela
 
 Lawan adalah perintah apa pun yang membaca `COACH_TASKS` dan `COACH_SKILL` lalu menulis hasilnya ke `COACH_OUT`, jadi adapter SkillOpt bisa dipasang tanpa mengubah repo ini. Uji kepala-kepala belum dijalankan; README baru boleh mengklaim menang setelah `arena.json` mengatakannya.
 
+## Dokumen perancangan dengan gerbang kelengkapan
+
+```bash
+python3 blueprint.py new --out docs/blueprint --name "Aplikasi Saya"
+python3 blueprint.py check --dir docs/blueprint
+```
+
+Membuat empat belas kerangka: BRD, PRD, SRS, SAD, HLD, LLD, DDD, API, UIUX, TDD, TESTPLAN, DEVPLAN, RUNBOOK, DRP. Tiap dokumen punya bagian wajib. `check` gagal selama ada bagian yang hilang atau kosong, jadi "dokumen sudah selesai" jadi jawaban mesin, bukan pendapat. Sambungkan ke daftar tugas:
+
+```bash
+python3 tasks.py add "Dokumen perancangan lengkap" --check "python3 blueprint.py check --dir docs/blueprint"
+```
+
 ## Platform
 
 | | Linux | macOS | Windows |

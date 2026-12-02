@@ -9,6 +9,7 @@ usage:
   python lontar.py tasks --help
   python lontar.py coach --help
   python lontar.py arena --help
+  python lontar.py blueprint --help
   python lontar.py local            # saran model sesuai spek mesin
   python lontar.py setup            # siapkan Ollama
 
@@ -19,11 +20,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import arena, coach, dashboard, install, local, memory, project, setup, tasks
+import arena, blueprint, coach, dashboard, install, local, memory, project, setup, tasks
 
 COMMANDS = {
     "serve": memory, "install": install, "dashboard": dashboard,
     "project": project, "tasks": tasks, "coach": coach, "arena": arena,
+    "blueprint": blueprint,
     "local": local, "setup": setup,
 }
 
