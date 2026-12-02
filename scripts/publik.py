@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "harness"
-FILES = ["memory.py", "tasks.py", "project.py", "dashboard.py", "local.py", "coach.py", "test_memory.py", "test_tasks.py", "test_project.py", "test_dashboard.py", "test_local.py", "test_coach.py", "LICENSE", "README.md", "README.id.md", ".gitignore"]
+FILES = ["memory.py", "tasks.py", "project.py", "dashboard.py", "local.py", "coach.py", "arena.py", "lontar.py", "install.py", "test_memory.py", "test_tasks.py", "test_project.py", "test_dashboard.py", "test_local.py", "test_coach.py", "test_arena.py", "test_install.py", "test_cli.py", "LICENSE", "README.md", "README.id.md", ".gitignore"]
 DIRS = [".github", "examples"]
 BAD = [
     (re.compile(r"/home/[a-z][\w.-]*/"), "path rumah Linux"),

@@ -157,6 +157,16 @@ It runs your tasks with the current skill, asks the model to rewrite the skill f
 
 Any agent CLI works: pass `--cmd` and use `$COACH_PROMPT` where the prompt goes.
 
+## Arena: only claim better with numbers
+
+```bash
+python3 arena.py --skill skill.md --tasks tasks.json --out runs/arena --repeat 2
+```
+
+It compares three things on the same validation tasks: the original skill, the skill produced by this coach, and optionally a skill produced by another tool. The exit code is 0 only when the coach wins by at least `--min-gain` and does not lose to the opponent. `arena.json` keeps the numbers.
+
+The opponent is any command that reads `COACH_TASKS` and `COACH_SKILL` and writes its result to `COACH_OUT`, so a SkillOpt adapter can be plugged in without changing this repo. No head-to-head has been run yet; the README will only claim a win after `arena.json` says so.
+
 ## Platforms
 
 | | Linux | macOS | Windows |

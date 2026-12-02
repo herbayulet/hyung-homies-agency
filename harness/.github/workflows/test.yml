@@ -25,3 +25,6 @@ jobs:
           python test_dashboard.py
           python test_local.py
           python test_coach.py
+          python test_arena.py
+          python test_install.py
+          python test_cli.py

@@ -157,6 +157,16 @@ Menjalankan tugas dengan skill sekarang, meminta model menulis ulang skill dari 
 
 CLI agen apa pun bisa dipakai: berikan `--cmd` dan taruh `$COACH_PROMPT` di posisi prompt.
 
+## Arena: klaim menang hanya dengan angka
+
+```bash
+python3 arena.py --skill skill.md --tasks tasks.json --out runs/arena --repeat 2
+```
+
+Membandingkan tiga hal di tugas validasi yang sama: skill asli, skill hasil pelatih ini, dan opsional skill hasil alat lain. Kode keluar 0 hanya kalau pelatih menang minimal `--min-gain` dan tidak kalah dari lawan. Angkanya disimpan di `arena.json`.
+
+Lawan adalah perintah apa pun yang membaca `COACH_TASKS` dan `COACH_SKILL` lalu menulis hasilnya ke `COACH_OUT`, jadi adapter SkillOpt bisa dipasang tanpa mengubah repo ini. Uji kepala-kepala belum dijalankan; README baru boleh mengklaim menang setelah `arena.json` mengatakannya.
+
 ## Platform
 
 | | Linux | macOS | Windows |
