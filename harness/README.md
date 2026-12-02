@@ -117,6 +117,28 @@ python3 tasks.py report
 
 Agents should read the table and repeat it instead of writing "all complete".
 
+## Understand a project without dumping it
+
+```bash
+python3 project.py index --project .
+python3 project.py search "build_prompt"
+python3 project.py brief --project .
+python3 project.py allow --project .    # let MCP tools read this folder
+```
+
+- The index stores file paths, symbols, Markdown headings, and a short summary. Never the whole content.
+- `brief` prints a few hundred words: file types, entry points, key docs, recent files, unfinished tasks.
+- Refresh is automatic. Every `brief` or `search` checks modification times and reparses only changed files. No scheduler, no cron, no Actions.
+- Only folders added with `allow` can be read through MCP. `.env`, private keys, `node_modules`, and build output are skipped.
+
+## Dashboard
+
+```bash
+python3 dashboard.py --out dashboard.html
+```
+
+One static file with every project's task table and the latest notes. Open it in any browser. No server, no external assets, all values escaped.
+
 ## Platforms
 
 | | Linux | macOS | Windows |

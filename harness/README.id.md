@@ -117,6 +117,28 @@ python3 tasks.py report
 
 Agen sebaiknya membaca tabel itu dan mengulanginya, bukan menulis "semua selesai".
 
+## Mengenali proyek tanpa menyalin seluruhnya
+
+```bash
+python3 project.py index --project .
+python3 project.py search "build_prompt"
+python3 project.py brief --project .
+python3 project.py allow --project .    # izinkan alat MCP membaca folder ini
+```
+
+- Indeks menyimpan path, simbol, heading Markdown, dan ringkasan pendek. Bukan seluruh isi.
+- `brief` mencetak beberapa ratus kata: jenis berkas, titik masuk, dokumen penting, berkas terbaru, tugas yang belum selesai.
+- Penyegaran otomatis. Setiap `brief` atau `search` memeriksa waktu ubah berkas dan hanya memproses yang berubah. Tanpa penjadwal, tanpa cron, tanpa Actions.
+- Hanya folder yang ditambahkan lewat `allow` bisa dibaca lewat MCP. `.env`, kunci privat, `node_modules`, dan hasil build dilewati.
+
+## Dashboard
+
+```bash
+python3 dashboard.py --out dashboard.html
+```
+
+Satu berkas statis berisi tabel tugas tiap proyek dan catatan terbaru. Buka di peramban apa pun. Tanpa server, tanpa aset luar, semua nilai di-escape.
+
 ## Platform
 
 | | Linux | macOS | Windows |

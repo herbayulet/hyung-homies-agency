@@ -21,3 +21,5 @@ jobs:
         run: |
           python test_memory.py
           python test_tasks.py
+          python test_project.py
+          python test_dashboard.py

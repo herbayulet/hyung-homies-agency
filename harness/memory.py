@@ -211,6 +211,16 @@ TOOLS = [
     {"name": "memory_stats",
      "description": "Ringkasan jumlah catatan.",
      "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "project_brief",
+     "description": "Ringkasan proyek dalam beberapa ratus kata: jenis berkas, titik masuk, dokumen, tugas tertunda. "
+                    "Pakai ini dulu sebelum membaca berkas satu per satu.",
+     "inputSchema": {"type": "object", "properties": {"project": {"type": "string"}},
+                     "required": ["project"]}},
+    {"name": "project_search",
+     "description": "Cari simbol, heading, atau ringkasan berkas di proyek yang sudah diizinkan.",
+     "inputSchema": {"type": "object", "properties": {
+         "project": {"type": "string"}, "query": {"type": "string"}, "limit": {"type": "integer"}},
+         "required": ["project", "query"]}},
 ]
 
 
@@ -233,6 +243,20 @@ def mcp_call(name, args):
         n = con.execute("select count(*) from notes").fetchone()[0]
         pub = con.execute("select count(*) from notes where visibility='public'").fetchone()[0]
         return {"content": [{"type": "text", "text": f"{n} catatan, {pub} publik"}]}
+    if name in ("project_brief", "project_search"):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import project
+        proj = args.get("project", "")
+        if not proj or not project.allowed(proj):
+            return {"content": [{"type": "text", "text":
+                    "proyek belum diizinkan. Jalankan: python3 harness/project.py allow --project <path>"}]}
+        if name == "project_brief":
+            text = project.brief(proj)
+        else:
+            rows = project.search(proj, args.get("query", ""), int(args.get("limit", 8)))
+            text = "\n".join(f"{r['path']} [{r['kind']}] {(r['symbols'] or r['headings'] or r['summary'] or '')[:160]}"
+                             for r in rows) or "tidak ada hasil"
+        return {"content": [{"type": "text", "text": text}]}
     raise ValueError(f"tool tidak dikenal: {name}")
 
 
