@@ -165,16 +165,6 @@ python3 memory.py get 12
 python3 memory.py stats
 ```
 
-## Pindah dari beans-memory
-
-Sudah memakai plugin beans-memory untuk OpenCode?
-
-```bash
-python3 memory.py import-beans
-```
-
-Basis data dibuka hanya-baca, duplikat dilewati berdasarkan hash isi.
-
 ## Ekspor
 
 ```bash

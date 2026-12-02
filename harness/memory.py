@@ -9,7 +9,6 @@ usage:
   python3 harness/memory.py list [--limit 20]
   python3 harness/memory.py get 12
   python3 harness/memory.py stats
-  python3 harness/memory.py import-beans [--db PATH] [--project NAMA]
   python3 harness/memory.py export --out harness/memori [--all]
   python3 harness/memory.py import-jsonl harness/memori/catatan.jsonl
   python3 harness/memory.py serve            # MCP stdio, untuk Claude Desktop, OpenCode, Cursor
@@ -132,29 +131,6 @@ def fmt(r):
     if body:
         lines.append(f"  {body}")
     return "\n".join(lines)
-
-
-def import_beans(con, db_path, project=""):
-    p = Path(db_path).expanduser()
-    if not p.exists():
-        sys.exit(f"basis data beans-memory tidak ada: {p}")
-    src = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
-    src.row_factory = sqlite3.Row
-    added = skipped = 0
-    for r in src.execute("select * from observations order by id"):
-        title = (r["title"] or "").strip() or (r["body"] or "")[:80]
-        body = (r["body"] or "").strip()
-        if not body:
-            skipped += 1
-            continue
-        tags = ",".join(x for x in (r["concepts"] or "").split(",") if x.strip())
-        nid = put(con, body, title=title, project=project or r["project"] or "",
-                  tags=tags, kind="note", source="beans", visibility="private")
-        if nid:
-            added += 1
-        else:
-            skipped += 1
-    return added, skipped
 
 
 def export(con, out_dir, include_private=False):
@@ -387,7 +363,6 @@ def main():
     ap.add_argument("--visibility", default="private", choices=["private", "public"])
     ap.add_argument("--tag", default="")
     ap.add_argument("--limit", type=int, default=10)
-    ap.add_argument("--db", default=str(Path.home() / ".local/share/beans-memory/memory.db"))
     ap.add_argument("--out", default="harness/memori")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--http", action="store_true", help="serve: pakai HTTP, bukan stdio")
@@ -422,10 +397,6 @@ def main():
         pub = con.execute("select count(*) from notes where visibility='public'").fetchone()[0]
         proj = con.execute("select count(distinct project) from notes where project != ''").fetchone()[0]
         print(f"{n} catatan, {pub} publik, {proj} proyek, basis data {DB}")
-        return
-    if a.cmd == "import-beans":
-        added, skipped = import_beans(connect(), a.db, project=a.project)
-        print(f"impor selesai: {added} ditambah, {skipped} dilewati")
         return
     if a.cmd == "export":
         n, md, jsonl = export(connect(), a.out, include_private=a.all)
