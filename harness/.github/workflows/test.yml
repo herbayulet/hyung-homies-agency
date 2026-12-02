@@ -30,3 +30,4 @@ jobs:
           python test_cli.py
           python test_blueprint.py
           python test_news.py
+          python test_demo.py
