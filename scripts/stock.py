@@ -3,6 +3,7 @@
 usage:
   python3 -I scripts/stock.py check stock/paket-01-rumah.json stock/out
   python3 -I scripts/stock.py csv stock/paket-01-rumah.json stock/out [--out stock/stock.csv]
+  python3 -I scripts/stock.py upscale stock/paket-01-rumah.json jobs/stock/out --out jobs/stock/besar
   python3 -I scripts/stock.py --selftest
 
 Syarat yang dicek: JPEG, minimal 4 megapiksel (Adobe menolak di bawah itu), nama tanpa spasi.
@@ -90,6 +91,24 @@ def check(paket, folder):
     return rows, bad
 
 
+def upscale(src, dst, target=MIN_PIXELS):
+    """Perbesar dengan Lanczos sampai melewati 4 MP. Bukan penambah detail, hanya penuhi syarat."""
+    import shutil, subprocess
+    ff = shutil.which("ffmpeg") or sys.exit("ffmpeg tidak ditemukan")
+    size, err = jpeg_size(src)
+    if err:
+        return None, err
+    w, h = size
+    k = (target / (w * h)) ** 0.5
+    if k <= 1:
+        shutil.copy(src, dst)
+        return (w, h), ""
+    nw, nh = int(w * k) + 1, int(h * k) + 1
+    subprocess.run([ff, "-v", "error", "-y", "-i", str(src), "-vf",
+                    f"scale={nw}:{nh}:flags=lanczos", "-q:v", "2", str(dst)], check=True)
+    return (nw, nh), ""
+
+
 def write_csv(rows, out):
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -120,6 +139,10 @@ def selftest():
                         "-frames:v", "1", str(d / "b.jpg")], check=True)
         bad2 = check([{"id": "b", "title": "x", "keywords": []}], d)[1]
         assert bad2 and "minimal 4 MP" in bad2[0][1], bad2
+        subprocess.run([ff, "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=1000x800",
+                        "-frames:v", "1", str(d / "c.jpg")], check=True)
+        size, err = upscale(d / "c.jpg", d / "c-besar.jpg")
+        assert not err and size[0] * size[1] >= MIN_PIXELS, (size, err)
     print("selftest lulus")
 
 
@@ -133,8 +156,26 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         return selftest()
-    if a.cmd not in ("check", "csv") or not a.paket or not a.folder:
+    if a.cmd not in ("check", "csv", "upscale") or not a.paket or not a.folder:
         sys.exit(__doc__)
+    if a.cmd == "upscale":
+        out_dir = Path(a.out) if a.out != "stock/stock.csv" else Path(a.folder) / "besar"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        n = 0
+        for item in load_paket(a.paket):
+            src = Path(a.folder) / f"{item['id']}.jpg"
+            if not src.exists():
+                print(f"lewat {item['id']}  tidak ada")
+                continue
+            size, err = upscale(src, out_dir / src.name)
+            if err:
+                print(f"tolak {item['id']}  {err}")
+                continue
+            print(f"ok    {item['id']}  {size[0]}x{size[1]}  -> {out_dir / src.name}")
+            n += 1
+        print(f"\n{n} gambar diperbesar ke {out_dir}")
+        return
+
     rows, bad = check(load_paket(a.paket), a.folder)
     for x in rows:
         print(f"ok   {x[0]['id']}  {x[2][0]}x{x[2][1]}")

@@ -11,11 +11,18 @@ Gambar tidak butuh GPU, tidak butuh 34 GB model, dan tidak butuh kuota harian. S
 1. Buka Google AI Studio (gratis), mode gambar.
 2. Ambil satu entri dari `stock/paket-01-rumah.json`, tempel bagian `prompt`.
 3. Unduh hasilnya, simpan sebagai `jobs/stock/out/<id>.jpg`, contoh `house-01.jpg`.
+   AI Studio biasanya keluar sekitar 1024x1024 (1 MP), sedangkan Adobe menolak di bawah 4 MP. Perbesar dulu:
+
+```
+python3 -I scripts/stock.py upscale stock/paket-01-rumah.json jobs/stock/out --out jobs/stock/besar
+```
+
+   Perbesaran memakai Lanczos, jadi hanya memenuhi syarat ukuran, bukan menambah detail. Kalau AI Studio bisa memilih 2K atau 4K, pilih itu dan lewati langkah ini.
 4. Setelah semua terkumpul, cek dan buat CSV:
 
 ```
-python3 -I scripts/stock.py check stock/paket-01-rumah.json jobs/stock/out
-python3 -I scripts/stock.py csv stock/paket-01-rumah.json jobs/stock/out --out jobs/stock/stock.csv
+python3 -I scripts/stock.py check stock/paket-01-rumah.json jobs/stock/besar
+python3 -I scripts/stock.py csv stock/paket-01-rumah.json jobs/stock/besar --out jobs/stock/stock.csv
 ```
 
 5. Unggah ke Adobe Stock Contributor, tempel judul dan kata kunci dari CSV, centang **Created using generative AI**.
