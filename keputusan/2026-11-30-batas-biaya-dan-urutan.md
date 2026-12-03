@@ -55,3 +55,7 @@ Sebelum itu, biaya generasi tetap nol, dan yang dinaikkan adalah jumlah percobaa
 1. Model gratis menghasilkan video berwatermark besar atau tidak bisa dipakai komersial. Kalau begitu, drama AI berhenti sampai ada anggaran.
 2. Pemilik menetapkan angka dolar yang berbeda.
 3. Kanal kena teguran karena konten sintetis tanpa penandaan. Kalau itu terjadi, drama AI berhenti total, bukan diperbaiki.
+
+## Koreksi 2 Desember 2026
+
+Daftar model gambar dan video bergaya `grok-imagine-*` dengan harga 0 di atas **tidak tersedia lewat langganan OpenCode Go**. Pada 2 Desember endpoint `https://opencode.ai/inference/go/openai/v1/models` hanya mengembalikan model teks dan embedding. Jangan mengandalkan Keputusan 1 sebagai jalur generasi gambar dan video gratis sebelum ada bukti endpoint media yang bisa dipanggil. Jalur yang berlaku: Flow gratis (lihat `2026-12-01-jalur-sah-drama.md`) atau API media berbayar kecil yang diuji OpenCode di Toonflow.

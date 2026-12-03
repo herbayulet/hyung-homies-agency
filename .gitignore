@@ -20,3 +20,7 @@ deploy/*.secret
 kantor/dist/
 graphify-out/
 .claude/
+
+# cache lokal
+.tokensave/
+kantor/.vite/
