@@ -118,7 +118,10 @@ def z(a):
 
 
 def smooth(a, k):
+    a = np.asarray(a, dtype=float)
     k = max(1, int(k))
+    if k > len(a):  # jendela lebih panjang dari sinyal: convolve "same" akan mengubah panjangnya
+        return a.copy()
     return np.convolve(a, np.ones(k) / k, mode="same")
 
 
