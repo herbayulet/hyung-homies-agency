@@ -1,0 +1,250 @@
+"""Edit footage POV (tanpa transkrip) jadi klip vertikal 1080x1920: potong, stabilize, speed ramp, hook, loudness, dan sambung klip dengan transisi.
+
+usage: python edit_pov.py in.mp4 [--out out.mp4] [--start 5] [--dur 25] [--stabilize] [--ramp 3-6:2.0] [--hook "teks"]
+       python edit_pov.py --join a.mp4 b.mp4 [c.mp4 ...] --out x.mp4 [--transition fade] [--xdur 0.5]
+       python edit_pov.py --selftest
+--ramp S-E:F memutar detik S sampai E (setelah dipotong) dengan kecepatan F (0.5 sampai 2.0). --join memakai klip hasil edit_pov.py.
+Hasil diperiksa lagi dengan check.py. Tidak mengunggah apa pun.
+"""
+import argparse, os, shutil, subprocess, sys, tempfile, textwrap
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from common import tool, run, ffprobe
+
+W, H, FPS = 1080, 1920, 30
+LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"  # ponytail: satu putaran, dua putaran kalau loudness meleset
+TRANSITIONS = {"fade", "fadeblack", "dissolve", "wipeleft", "wiperight", "slideleft", "slideright", "circleopen", "zoomin"}
+ENC = ["-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart"]
+# ponytail: keluaran di-encode ulang tiap langkah (edit lalu join), kualitas turun sedikit. Satu graf bila terasa.
+
+
+def font_file():
+    fc = shutil.which("fc-match")
+    if fc:
+        r = subprocess.run([fc, "-f", "%{file}", "sans:bold"], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            return r.stdout.strip()
+    sys.exit("font tidak ditemukan (butuh fc-match). Pasang fontconfig atau font sans.")
+
+
+def parse_ramp(s):
+    try:
+        span, f = s.split(":")
+        a, b = span.split("-")
+        r = (float(a), float(b), float(f))
+    except ValueError:
+        sys.exit(f"--ramp harus berbentuk S-E:F, misalnya 3-6:2.0 (dapat {s!r})")
+    if not (0 <= r[0] < r[1]) or not (0.5 <= r[2] <= 2.0):
+        sys.exit("--ramp: butuh 0 <= S < E dan kecepatan 0.5 sampai 2.0")
+    return r
+
+
+def build_vf(trf=None, hook_file=None, font=None, ramp=None):
+    """Rantai filter video. Urutan: stabilize, speed ramp, isi 9:16, fps tetap, teks hook di 3 detik pertama."""
+    f = []
+    if trf:
+        f.append(f"vidstabtransform=input={trf}:smoothing=15:zoom=2")
+    if ramp:
+        s, e, k = ramp
+        f.append(f"setpts='(if(lt(T,{s}),T,if(lt(T,{e}),{s}+(T-{s})/{k},{s}+({e}-{s})/{k}+(T-{e}))))/TB'")
+    f.append(f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={FPS}")
+    if hook_file:
+        # y=h*0.18: di bawah tepi atas, di atas area tombol platform. Teks dibaca dari berkas, bebas masalah escape.
+        f.append(f"drawtext=fontfile={font}:textfile={hook_file}:fontsize=64:fontcolor=white:"
+                 f"box=1:boxcolor=black@0.55:boxborderw=24:x=(w-text_w)/2:y=h*0.18:enable='between(t,0,3)'")
+    return ",".join(f)
+
+
+def build_af(ramp=None, total=None):
+    """Graf audio dari [0:a] ke [a]. Dengan ramp: pecah tiga bagian, atempo di bagian tengah, sambung lagi."""
+    if not ramp:
+        return f"[0:a]{LOUDNORM}[a]"
+    s, e, k = ramp
+    segs = []  # (filter, ) per bagian yang tidak kosong
+    if s > 0:
+        segs.append(f"atrim=end={s},asetpts=PTS-STARTPTS")
+    segs.append(f"atrim=start={s}:end={e},asetpts=PTS-STARTPTS,atempo={k}")
+    if total is None or e < total:
+        segs.append(f"atrim=start={e},asetpts=PTS-STARTPTS")
+    n = len(segs)
+    g = f"[0:a]asplit={n}" + "".join(f"[s{i}]" for i in range(n)) + ";"
+    g += ";".join(f"[s{i}]{x}[p{i}]" for i, x in enumerate(segs)) + ";"
+    g += "".join(f"[p{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1,{LOUDNORM}[a]"
+    return g
+
+
+def wrap_hook(text, width=20):
+    """drawtext tidak membungkus baris. 20 karakter per baris muat di fontsize 64 pada lebar 1080 dengan kotak."""
+    return "\n".join(textwrap.wrap(text, width))
+
+
+def media_info(path):
+    info = ffprobe(path)
+    v = next((x for x in info["streams"] if x["codec_type"] == "video"), None)
+    if v is None:
+        sys.exit(f"{path}: tidak ada aliran video")
+    return float(info["format"]["duration"]), (v["width"], v["height"]), any(x["codec_type"] == "audio" for x in info["streams"])
+
+
+def edit(src, out, start=None, dur=None, stabilize=False, hook=None, ramp=None):
+    ff = tool("ffmpeg")
+    src, out = Path(src).resolve(), Path(out).resolve()
+    if out.exists():
+        sys.exit(f"{out} sudah ada, tidak ditimpa. Hapus atau pilih --out lain.")
+    if (start is not None and start < 0) or (dur is not None and dur <= 0):
+        sys.exit("--start harus >= 0 dan --dur harus > 0")
+    full, _, audio = media_info(src)
+    total = dur if dur is not None else full - (start or 0)
+    if ramp and ramp[0] >= total:
+        sys.exit(f"--ramp mulai di detik {ramp[0]}, klip hanya {total:.1f} detik")
+    trim = (["-ss", str(start)] if start is not None else []) + (["-t", str(dur)] if dur is not None else [])
+    # Berkas sementara memakai nama relatif di folder kerja sementara, supaya karakter aneh di path
+    # (titik dua, koma, kutip) tidak merusak filtergraph.
+    cwd = os.getcwd()
+    with tempfile.TemporaryDirectory() as td:
+        os.chdir(td)
+        try:
+            trf = None
+            if stabilize:
+                trf = "t.trf"
+                run([ff, "-y", *trim, "-i", str(src), "-vf", f"vidstabdetect=result={trf}", "-f", "null", "-"], capture=True)
+            hook_file = font = None
+            if hook:
+                if len(hook.split()) > 9:
+                    print("peringatan: hook lebih dari 9 kata, mungkin tidak muat", file=sys.stderr)
+                hook_file, font = "hook.txt", "font.ttf"
+                Path(hook_file).write_text(wrap_hook(hook), encoding="utf-8")
+                shutil.copyfile(font_file(), font)
+            graph = f"[0:v]{build_vf(trf, hook_file, font, ramp)}[v]"
+            if audio:
+                graph += ";" + build_af(ramp, total)
+            cmd = [ff, "-y", *trim, "-i", str(src), "-filter_complex", graph, "-map", "[v]"]
+            cmd += ["-map", "[a]"] if audio else ["-an"]
+            run(cmd + ENC + [str(out)], capture=True)
+        finally:
+            os.chdir(cwd)
+    return out
+
+
+def join(clips, out, transition="fade", xdur=0.5):
+    """Sambung klip hasil edit() dengan xfade (video) dan acrossfade (audio)."""
+    if transition not in TRANSITIONS:
+        sys.exit(f"transisi {transition!r} tidak dikenal. Pilihan: {', '.join(sorted(TRANSITIONS))}")
+    if len(clips) < 2:
+        sys.exit("--join butuh minimal dua klip")
+    if xdur <= 0:
+        sys.exit("--xdur harus > 0")
+    if Path(out).exists():
+        sys.exit(f"{out} sudah ada, tidak ditimpa. Hapus atau pilih --out lain.")
+    infos = [media_info(c) for c in clips]
+    if {i[1] for i in infos} != {(W, H)}:
+        sys.exit(f"semua klip harus {W}x{H}. Jalankan edit_pov.py pada tiap klip dulu.")
+    if len({i[2] for i in infos}) != 1:
+        sys.exit("semua klip harus sama: semuanya beraudio atau semuanya tanpa audio")
+    if any(i[0] <= 2 * xdur for i in infos):
+        sys.exit(f"tiap klip harus lebih panjang dari {2 * xdur} detik")
+    audio = infos[0][2]
+    g, acc, prev_v, prev_a = [], 0.0, "[0:v]", "[0:a]"
+    for i in range(1, len(clips)):
+        acc += infos[i - 1][0]
+        off = acc - i * xdur
+        g.append(f"{prev_v}[{i}:v]xfade=transition={transition}:duration={xdur}:offset={off:.3f}[v{i}]")
+        prev_v = f"[v{i}]"
+        if audio:
+            g.append(f"{prev_a}[{i}:a]acrossfade=d={xdur}[a{i}]")
+            prev_a = f"[a{i}]"
+    cmd = [tool("ffmpeg"), "-y"] + [x for c in clips for x in ("-i", str(c))]
+    cmd += ["-filter_complex", ";".join(g), "-map", prev_v] + (["-map", prev_a] if audio else ["-an"])
+    run(cmd + ENC + [str(out)], capture=True)
+    return out
+
+
+def selftest():
+    ff = tool("ffmpeg")
+    has_stab = "vidstabdetect" in run([ff, "-hide_banner", "-filters"], capture=True).stdout
+    assert "vidstabtransform" in build_vf(trf="x.trf") and "drawtext" not in build_vf() and "setpts" not in build_vf()
+    assert "enable='between(t,0,3)'" in build_vf(hook_file="h.txt", font="f.ttf")
+    assert "setpts" in build_vf(ramp=(1, 2, 2.0)) and build_af((0, 2, 2.0), total=2).count("atrim") == 1
+    assert parse_ramp("3-6:2.0") == (3.0, 6.0, 2.0)
+    assert max(map(len, wrap_hook("Turunan ini selalu bikin deg-degan semua orang").split("\n"))) <= 20
+    for bad in ("3-6:3", "6-3:1", "x", "-1-2:1"):
+        try:
+            parse_ramp(bad)
+        except SystemExit:
+            continue
+        raise AssertionError(bad)
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        src, mute = td / "src.mp4", td / "mute.mp4"
+        run([ff, "-y", "-f", "lavfi", "-i", "testsrc=size=1920x1080:rate=30:duration=4",
+             "-f", "lavfi", "-i", "sine=frequency=440:duration=4", "-shortest", str(src)], capture=True)
+        run([ff, "-y", "-i", str(src), "-an", "-c:v", "copy", str(mute)], capture=True)
+        # (nama, sumber, opsi, durasi yang diharapkan). Ramp 0.5-1.5 pada klip 3 detik: cepat 2x = 2.5 dtk, lambat 0.5x = 4.0 dtk.
+        cases = (("a", src, {"hook": "Turunan ini bikin deg-degan"}, 2.0), ("b", mute, {}, 2.0),
+                 ("c", src, {"stabilize": has_stab}, 2.0), ("fast", src, {"ramp": (0.5, 1.5, 2.0)}, 2.5),
+                 ("slow", src, {"ramp": (0.5, 1.5, 0.5)}, 4.0), ("head", mute, {"ramp": (0, 1, 2.0)}, 2.5))
+        outs = {}
+        for name, s, kw, want in cases:
+            out = outs[name] = td / f"{name}.mp4"
+            edit(s, out, start=0.0, dur=(3 if want != 2.0 else 2), **kw)
+            d, size, aud = media_info(out)
+            assert size == (W, H), (name, size)
+            assert abs(d - want) < 0.3, (name, d, want)
+            assert aud == (s is src), name
+        for tr, group in (("fade", ("a", "c")), ("slideleft", ("a", "fast")), ("fade", ("b", "head"))):
+            out = td / f"j_{tr}_{'_'.join(group)}.mp4"
+            join([outs[g] for g in group], out, transition=tr, xdur=0.5)
+            d, size, _ = media_info(out)
+            want = sum(media_info(outs[g])[0] for g in group) - 0.5
+            assert size == (W, H) and abs(d - want) < 0.3, (tr, group, d, want)
+        try:  # tidak boleh menimpa keluaran yang sudah ada
+            edit(src, outs["a"], start=0.0, dur=1)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError("edit harus menolak menimpa")
+        weird = td / "a:b,c'd"  # path dengan karakter yang merusak filtergraph
+        weird.mkdir()
+        edit(src, weird / "o.mp4", start=0.0, dur=1, hook="Hook panjang sekali untuk menguji pembungkus teks", stabilize=has_stab)
+        assert media_info(weird / "o.mp4")[1] == (W, H)
+        for bad in ([outs["a"], outs["b"]], [outs["a"]]):  # audio campur, klip tunggal
+            try:
+                join(bad, td / "bad.mp4")
+            except SystemExit:
+                continue
+            raise AssertionError("join harus menolak")
+    print("edit_pov selftest ok" + ("" if has_stab else " (vidstab tidak ada, stabilize dilewati)"))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("src", nargs="?")
+    ap.add_argument("--out"); ap.add_argument("--start", type=float); ap.add_argument("--dur", type=float)
+    ap.add_argument("--stabilize", action="store_true"); ap.add_argument("--hook"); ap.add_argument("--ramp")
+    ap.add_argument("--join", nargs="+", metavar="KLIP"); ap.add_argument("--transition", default="fade")
+    ap.add_argument("--xdur", type=float, default=0.5); ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    if a.join:
+        if not a.out:
+            ap.error("--join butuh --out")
+        if a.src:
+            ap.error("--join tidak dipakai bersama berkas tunggal")
+        out = Path(a.out)
+        if out.resolve() in {Path(c).resolve() for c in a.join}:
+            sys.exit("keluaran tidak boleh menimpa sumber")
+        print(join(a.join, out, a.transition, a.xdur))
+        return
+    if not a.src:
+        ap.error("butuh berkas video")
+    src = Path(a.src)
+    out = Path(a.out) if a.out else src.with_name(src.stem + "_reel.mp4")
+    if out.resolve() == src.resolve():
+        sys.exit("keluaran tidak boleh menimpa sumber")
+    print(edit(src, out, a.start, a.dur, a.stabilize, a.hook, parse_ramp(a.ramp) if a.ramp else None))
+
+
+if __name__ == "__main__":
+    main()
