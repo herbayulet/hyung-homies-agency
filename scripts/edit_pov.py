@@ -7,7 +7,7 @@ usage: python edit_pov.py in.mp4 [--out out.mp4] [--start 5] [--dur 25] [--stabi
 --zoom S-E:Z mendorong masuk pelan dari 1.0x ke Zx (1.05 sampai 1.5) antara detik S dan E hasil akhir. --join memakai klip hasil edit_pov.py.
 Hasil diperiksa lagi dengan check.py. Tidak mengunggah apa pun.
 """
-import argparse, os, shutil, subprocess, sys, tempfile, textwrap
+import argparse, os, re, shutil, subprocess, sys, tempfile, textwrap
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -124,6 +124,16 @@ def edit(src, out, start=None, dur=None, stabilize=False, hook=None, ramp=None, 
     total = dur if dur is not None else full - (start or 0)
     if ramp and ramp[0] >= total:
         sys.exit(f"--ramp mulai di detik {ramp[0]}, klip hanya {total:.1f} detik")
+    if zoom:
+        out_total = total
+        if ramp:  # zoom memakai detik hasil akhir, yaitu setelah ramp mengubah panjang klip
+            s, e, k = ramp
+            seg = min(e, total) - s
+            out_total = total - seg + seg / k
+        if zoom[0] >= out_total:
+            sys.exit(f"--zoom mulai di detik {zoom[0]}, klip hasil hanya {out_total:.1f} detik")
+        if zoom[1] > out_total:
+            print(f"peringatan: --zoom berakhir di detik {zoom[1]}, klip hasil {out_total:.1f} detik, zoom tidak mencapai {zoom[2]}x", file=sys.stderr)
     trim = (["-ss", str(start)] if start is not None else []) + (["-t", str(dur)] if dur is not None else [])
     # Berkas sementara memakai nama relatif di folder kerja sementara, supaya karakter aneh di path
     # (titik dua, koma, kutip) tidak merusak filtergraph.
@@ -191,8 +201,15 @@ def avg_uv(path):
     r = run([tool("ffmpeg"), "-i", str(path), "-vf",
              "select=eq(n\\,5),signalstats,metadata=print:key=lavfi.signalstats.UAVG:file=-,"
              "metadata=print:key=lavfi.signalstats.VAVG:file=-", "-frames:v", "1", "-f", "null", "-"], capture=True)
-    vals = dict(l.split("=") for l in (r.stdout + r.stderr).splitlines() if l.startswith("lavfi.signalstats."))
+    vals = dict(l.split("=", 1) for l in (r.stdout + r.stderr).splitlines() if l.startswith("lavfi.signalstats."))
     return float(vals["lavfi.signalstats.UAVG"]), float(vals["lavfi.signalstats.VAVG"])
+
+
+def frame_psnr(a, b, n):
+    """PSNR antara frame ke-n dari dua video (per nomor frame, bukan detik: lebih tetap). inf = identik."""
+    g = f"[0:v]select=eq(n\\,{n})[x];[1:v]select=eq(n\\,{n})[y];[x][y]psnr"
+    r = run([tool("ffmpeg"), "-i", str(a), "-i", str(b), "-filter_complex", g, "-frames:v", "1", "-f", "null", "-"], capture=True)
+    return float(re.search(r"average:(\S+)", r.stderr + r.stdout).group(1))
 
 
 def selftest():
@@ -251,6 +268,18 @@ def selftest():
             uv[name] = avg_uv(o)
         assert uv["hangat"][1] > uv[None][1] + 2 and uv["hangat"][0] < uv[None][0] - 2, uv
         assert uv["sejuk"][0] > uv[None][0] + 2 and uv["sejuk"][1] < uv[None][1] - 2, uv
+        zbase, zoom_out = td / "zbase.mp4", td / "zoom.mp4"  # zoom harus benar-benar mengubah gambar, dan mulai dari 1.0x
+        edit(src, zbase, start=0.0, dur=2)
+        edit(src, zoom_out, start=0.0, dur=2, zoom=(0.0, 1.5, 1.3))
+        # Tepi pola uji sangat tajam, jadi geseran 2 piksel sudah menurunkan PSNR. Yang diperiksa: awal hampir sama, akhir jauh beda.
+        p0, p1 = frame_psnr(zbase, zoom_out, 0), frame_psnr(zbase, zoom_out, 55)
+        assert p0 > 35 and p1 < 25 and p0 > p1 + 10, f"zoom tidak berjalan seperti seharusnya: awal {p0} dB, akhir {p1} dB"
+        for bad in (dict(zoom=(5.0, 6.0, 1.2)), dict(zoom=(2.0, 3.0, 1.2), ramp=(0.0, 2.0, 2.0))):  # mulai di luar klip
+            try:
+                edit(src, td / "zbad.mp4", start=0.0, dur=2, **bad)
+            except SystemExit:
+                continue
+            raise AssertionError(bad)
         try:  # tidak boleh menimpa keluaran yang sudah ada
             edit(src, outs["a"], start=0.0, dur=1)
         except SystemExit:
@@ -285,6 +314,8 @@ def main():
             ap.error("--join butuh --out")
         if a.src:
             ap.error("--join tidak dipakai bersama berkas tunggal")
+        if any((a.look, a.zoom, a.ramp, a.hook, a.stabilize, a.start is not None, a.dur is not None)):
+            ap.error("--join hanya menyambung klip hasil edit_pov.py. Opsi edit (--look, --zoom, --ramp, --hook, --stabilize, --start, --dur) dipakai pada tiap klip sebelum disambung.")
         out = Path(a.out)
         if out.resolve() in {Path(c).resolve() for c in a.join}:
             sys.exit("keluaran tidak boleh menimpa sumber")
