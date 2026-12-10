@@ -6,7 +6,7 @@ usage: python edit_pov.py in.mp4 [--out out.mp4] [--start 5] [--dur 25] [--stabi
 --ramp S-E:F memutar detik S sampai E (setelah dipotong) dengan kecepatan F (0.5 sampai 2.0). --join memakai klip hasil edit_pov.py.
 Hasil diperiksa lagi dengan check.py. Tidak mengunggah apa pun.
 """
-import argparse, shutil, subprocess, sys, tempfile
+import argparse, os, shutil, subprocess, sys, tempfile, textwrap
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -74,37 +74,56 @@ def build_af(ramp=None, total=None):
     return g
 
 
+def wrap_hook(text, width=20):
+    """drawtext tidak membungkus baris. 20 karakter per baris muat di fontsize 64 pada lebar 1080 dengan kotak."""
+    return "\n".join(textwrap.wrap(text, width))
+
+
 def media_info(path):
     info = ffprobe(path)
-    v = next(x for x in info["streams"] if x["codec_type"] == "video")
+    v = next((x for x in info["streams"] if x["codec_type"] == "video"), None)
+    if v is None:
+        sys.exit(f"{path}: tidak ada aliran video")
     return float(info["format"]["duration"]), (v["width"], v["height"]), any(x["codec_type"] == "audio" for x in info["streams"])
 
 
 def edit(src, out, start=None, dur=None, stabilize=False, hook=None, ramp=None):
     ff = tool("ffmpeg")
+    src, out = Path(src).resolve(), Path(out).resolve()
+    if out.exists():
+        sys.exit(f"{out} sudah ada, tidak ditimpa. Hapus atau pilih --out lain.")
+    if (start is not None and start < 0) or (dur is not None and dur <= 0):
+        sys.exit("--start harus >= 0 dan --dur harus > 0")
     full, _, audio = media_info(src)
     total = dur if dur is not None else full - (start or 0)
     if ramp and ramp[0] >= total:
         sys.exit(f"--ramp mulai di detik {ramp[0]}, klip hanya {total:.1f} detik")
     trim = (["-ss", str(start)] if start is not None else []) + (["-t", str(dur)] if dur is not None else [])
+    # Berkas sementara memakai nama relatif di folder kerja sementara, supaya karakter aneh di path
+    # (titik dua, koma, kutip) tidak merusak filtergraph.
+    cwd = os.getcwd()
     with tempfile.TemporaryDirectory() as td:
-        trf = None
-        if stabilize:
-            trf = str(Path(td) / "t.trf")
-            run([ff, "-y", *trim, "-i", str(src), "-vf", f"vidstabdetect=result={trf}", "-f", "null", "-"], capture=True)
-        hook_file = font = None
-        if hook:
-            if len(hook.split()) > 9:
-                print("peringatan: hook lebih dari 9 kata, mungkin tidak muat", file=sys.stderr)
-            hook_file = str(Path(td) / "hook.txt")
-            Path(hook_file).write_text(hook, encoding="utf-8")
-            font = font_file()
-        graph = f"[0:v]{build_vf(trf, hook_file, font, ramp)}[v]"
-        if audio:
-            graph += ";" + build_af(ramp, total)
-        cmd = [ff, "-y", *trim, "-i", str(src), "-filter_complex", graph, "-map", "[v]"]
-        cmd += ["-map", "[a]"] if audio else ["-an"]
-        run(cmd + ENC + [str(out)], capture=True)
+        os.chdir(td)
+        try:
+            trf = None
+            if stabilize:
+                trf = "t.trf"
+                run([ff, "-y", *trim, "-i", str(src), "-vf", f"vidstabdetect=result={trf}", "-f", "null", "-"], capture=True)
+            hook_file = font = None
+            if hook:
+                if len(hook.split()) > 9:
+                    print("peringatan: hook lebih dari 9 kata, mungkin tidak muat", file=sys.stderr)
+                hook_file, font = "hook.txt", "font.ttf"
+                Path(hook_file).write_text(wrap_hook(hook), encoding="utf-8")
+                shutil.copyfile(font_file(), font)
+            graph = f"[0:v]{build_vf(trf, hook_file, font, ramp)}[v]"
+            if audio:
+                graph += ";" + build_af(ramp, total)
+            cmd = [ff, "-y", *trim, "-i", str(src), "-filter_complex", graph, "-map", "[v]"]
+            cmd += ["-map", "[a]"] if audio else ["-an"]
+            run(cmd + ENC + [str(out)], capture=True)
+        finally:
+            os.chdir(cwd)
     return out
 
 
@@ -114,6 +133,10 @@ def join(clips, out, transition="fade", xdur=0.5):
         sys.exit(f"transisi {transition!r} tidak dikenal. Pilihan: {', '.join(sorted(TRANSITIONS))}")
     if len(clips) < 2:
         sys.exit("--join butuh minimal dua klip")
+    if xdur <= 0:
+        sys.exit("--xdur harus > 0")
+    if Path(out).exists():
+        sys.exit(f"{out} sudah ada, tidak ditimpa. Hapus atau pilih --out lain.")
     infos = [media_info(c) for c in clips]
     if {i[1] for i in infos} != {(W, H)}:
         sys.exit(f"semua klip harus {W}x{H}. Jalankan edit_pov.py pada tiap klip dulu.")
@@ -144,6 +167,7 @@ def selftest():
     assert "enable='between(t,0,3)'" in build_vf(hook_file="h.txt", font="f.ttf")
     assert "setpts" in build_vf(ramp=(1, 2, 2.0)) and build_af((0, 2, 2.0), total=2).count("atrim") == 1
     assert parse_ramp("3-6:2.0") == (3.0, 6.0, 2.0)
+    assert max(map(len, wrap_hook("Turunan ini selalu bikin deg-degan semua orang").split("\n"))) <= 20
     for bad in ("3-6:3", "6-3:1", "x", "-1-2:1"):
         try:
             parse_ramp(bad)
@@ -169,11 +193,21 @@ def selftest():
             assert abs(d - want) < 0.3, (name, d, want)
             assert aud == (s is src), name
         for tr, group in (("fade", ("a", "c")), ("slideleft", ("a", "fast")), ("fade", ("b", "head"))):
-            out = td / f"j_{tr}.mp4"
+            out = td / f"j_{tr}_{'_'.join(group)}.mp4"
             join([outs[g] for g in group], out, transition=tr, xdur=0.5)
             d, size, _ = media_info(out)
             want = sum(media_info(outs[g])[0] for g in group) - 0.5
             assert size == (W, H) and abs(d - want) < 0.3, (tr, group, d, want)
+        try:  # tidak boleh menimpa keluaran yang sudah ada
+            edit(src, outs["a"], start=0.0, dur=1)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError("edit harus menolak menimpa")
+        weird = td / "a:b,c'd"  # path dengan karakter yang merusak filtergraph
+        weird.mkdir()
+        edit(src, weird / "o.mp4", start=0.0, dur=1, hook="Hook panjang sekali untuk menguji pembungkus teks", stabilize=has_stab)
+        assert media_info(weird / "o.mp4")[1] == (W, H)
         for bad in ([outs["a"], outs["b"]], [outs["a"]]):  # audio campur, klip tunggal
             try:
                 join(bad, td / "bad.mp4")

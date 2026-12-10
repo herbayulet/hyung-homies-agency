@@ -17,7 +17,7 @@ Pasangan skill ini: `hook-pov-sepeda` (pola hook dan gaya editan), dan butir 3a 
 
 1. **Bahan.** Footage mentah dari pemilik. Cek dengan `media_probe` atau `ffprobe`. Jangan menimpa sumber.
 2. **Pilih bagian.** Tidak ada transkrip, jadi `moments.py` tidak dipakai. Ambil frame tiap 1 detik dengan ffmpeg, lihat framenya, tentukan `--start` dan `--dur` (15 sampai 30 detik). Catat alasannya di `jobs/<id>/agency/edit.md`.
-3. **Dasar.** `python3 scripts/edit_pov.py <video> --start S --dur D --stabilize --hook "<teks>"`. Ini sudah mencakup: crop 1080x1920, stabilize (vidstab), hook di 3 detik pertama, dan loudness -14 LUFS.
+3. **Dasar.** `python3 scripts/edit_pov.py <video> --start S --dur D --stabilize --hook "<teks>"`. Ini sudah mencakup: crop 1080x1920, stabilize (vidstab), hook di 3 detik pertama, dan loudness ke target -14 LUFS (satu putaran `loudnorm`, hasilnya belum diukur ulang, jadi nilai akhir dibuktikan `check.py` di langkah 5). Teks hook dibungkus otomatis per 20 karakter. Skrip menolak menimpa keluaran yang sudah ada.
 4. **Speed ramp dan transisi (Jalur A, ffmpeg, sudah ada).**
    - Speed ramp: tambahkan `--ramp S-E:F` di langkah 3. Detik S sampai E (setelah dipotong) diputar dengan kecepatan F, 0.5 sampai 2.0. Audio ikut lewat `atempo`.
    - Transisi: `python3 scripts/edit_pov.py --join a.mp4 b.mp4 [c.mp4] --transition fade --xdur 0.5 --out x.mp4`. Transisi yang tersedia: fade, fadeblack, dissolve, wipeleft, wiperight, slideleft, slideright, circleopen, zoomin. Tiap klip harus sudah hasil `edit_pov.py` (1080x1920) dan lebih panjang dari 2 kali `--xdur`.

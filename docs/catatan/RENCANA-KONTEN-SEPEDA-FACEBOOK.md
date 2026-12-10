@@ -41,12 +41,12 @@ Syarat dan ambang monetisasi Meta berubah-ubah dan belum tentu berlaku di Indone
 ### Minggu 5-8: konsisten dan bersih
 - Pertahankan jadwal.
 - Jaga agar tidak ada strike atau pelanggaran kebijakan.
-- Hanya footage sendiri, tanpa watermark platform lain. Konten tidak orisinal yang diunggah ulang adalah penyebab utama hilangnya monetisasi.
+- Hanya footage sendiri, tanpa watermark platform lain. Kebijakan Meta tentang konten tidak orisinal perlu dibaca langsung di sumbernya. Saya belum memverifikasi seberapa besar perannya.
 - Cek tab Monetization tiap minggu.
 
 ## Target views
 
-- 1.000 views: realistis untuk satu atau dua Reels dari 10 dalam 2 sampai 4 minggu bila hook kuat.
+- 1.000 views: perkiraan saya, belum ada data akun ini. Anggap satu atau dua Reels dari 10 dalam 2 sampai 4 minggu sebagai hipotesis yang diuji lewat `scoreboard.csv`.
 - 5.000 views: belum realistis sebagai rata-rata akun baru. Targetkan satu Reels dari 10 yang tembus, lalu pelajari pola hook-nya dan ulangi.
 - Undangan monetisasi tidak bisa dipaksa. Yang bisa dikendalikan: konsistensi, orisinalitas, kepatuhan kebijakan. Keputusan akhir ada di Meta.
 

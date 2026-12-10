@@ -30,7 +30,7 @@ Alat edit: reframe, crop, speed, trim, subtitle, auto-zoom, silence removal, voi
 
 ## Putusan
 
-Tidak menutup celah efek, transisi, dan keyframe. Dipakai sebagai sumber ide (misalnya `auto-zoom`, `silence removal`), bukan dipasang. Kalau nanti dicoba: user OS terpisah atau container, LAN mode mati, messaging mati, tool unduh tidak dipakai.
+Putusan ini berdasarkan README dan dokumen, bukan pembacaan kode. Tidak menutup celah efek, transisi, dan keyframe. Dipakai sebagai sumber ide (misalnya `auto-zoom`, `silence removal`), bukan dipasang. Kalau nanti dicoba: user OS terpisah atau container, LAN mode mati, messaging mati, tool unduh tidak dipakai.
 
 ## Belum diketahui
 

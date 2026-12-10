@@ -26,7 +26,7 @@ Tanggal: 2026-12-10. Metode: baca-saja lewat `gh api` (metadata, README, SECURIT
 
 ## Putusan
 
-Lolos bersyarat untuk uji coba manual lewat GUI di laptop, pada satu klip.
+Lolos bersyarat untuk uji coba manual lewat GUI di laptop, pada satu klip. Dasarnya dokumen resmi dan metadata repo, bukan pembacaan kode, jadi putusan ini belum menyatakan kodenya aman.
 
 - Pasang dari GitHub Releases resmi, catat versinya, matikan auto-update.
 - Jangan sambungkan MCP ke agensi sebelum ada isolasi (user OS terpisah atau container dengan folder kerja khusus).
