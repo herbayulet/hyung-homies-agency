@@ -117,11 +117,11 @@ def build_af(ramp=None, total=None, angin=False):
     return g
 
 
-def wrap_hook(text, width=20):
-    """drawtext tidak membungkus baris. 20 karakter per baris muat di fontsize 64 pada lebar 1080 dengan kotak.
-    Tanda | memaksa baris baru (supaya tidak ada kata yatim di baris terakhir); tiap bagian tetap dibungkus."""
-    w = 28 if "|" in text else width  # baris manual dipercaya, hanya dipenggal bila lebih dari 28 karakter
-    return "\n".join(l for part in text.split("|") for l in (textwrap.wrap(part.strip(), w) or [""]))
+def wrap_hook(text, width=20, gaya="kotak"):
+    """drawtext tidak membungkus baris. Lebar per baris mengikuti gaya: kotak 20 (22 bila ada |), bersih 28 bila ada |.
+    Tanda | memaksa baris baru (supaya tidak ada kata yatim di baris terakhir). Segmen kosong dibuang."""
+    w = (28 if gaya == "bersih" else 22) if "|" in text else width
+    return "\n".join(l for part in text.split("|") if part.strip() for l in textwrap.wrap(part.strip(), w))
 
 
 def media_info(path):
@@ -153,6 +153,8 @@ def edit(src, out, start=None, dur=None, stabilize=False, hook=None, ramp=None, 
             sys.exit(f"--zoom mulai di detik {zoom[0]}, klip hasil hanya {out_total:.1f} detik")
         if zoom[1] > out_total:
             print(f"peringatan: --zoom berakhir di detik {zoom[1]}, klip hasil {out_total:.1f} detik, zoom tidak mencapai {zoom[2]}x", file=sys.stderr)
+    if hook and akhir and out_total < 5.5:
+        sys.exit(f"--hook (0 sampai 3 detik) dan --akhir (2,5 detik terakhir) bertumpuk pada klip {out_total:.1f} detik. Pakai klip minimal 5,5 detik.")
     trim = (["-ss", str(start)] if start is not None else []) + (["-t", str(dur)] if dur is not None else [])
     # Berkas sementara memakai nama relatif di folder kerja sementara, supaya karakter aneh di path
     # (titik dua, koma, kutip) tidak merusak filtergraph.
@@ -169,14 +171,14 @@ def edit(src, out, start=None, dur=None, stabilize=False, hook=None, ramp=None, 
                 if len(hook.split()) > 9:
                     print("peringatan: hook lebih dari 9 kata, mungkin tidak muat", file=sys.stderr)
                 hook_file, font = "hook.txt", "font.ttf"
-                Path(hook_file).write_text(wrap_hook(hook), encoding="utf-8")
+                Path(hook_file).write_text(wrap_hook(hook, gaya=gaya), encoding="utf-8")
                 shutil.copyfile(font_file(), font)
             akhir_arg = None
             if akhir:
                 if not font:
                     font = "font.ttf"
                     shutil.copyfile(font_file(), font)
-                Path("akhir.txt").write_text(wrap_hook(akhir), encoding="utf-8")
+                Path("akhir.txt").write_text(wrap_hook(akhir, gaya="bersih"), encoding="utf-8")
                 akhir_arg = ("akhir.txt", max(0.0, round(out_total - 2.5, 2)), round(out_total, 2))
             graph = f"[0:v]{build_vf(trf, hook_file, font, ramp, look, zoom, gaya, akhir_arg)}[v]"
             if audio:
@@ -204,7 +206,7 @@ def join(clips, out, transition="fade", xdur=0.5):
         sys.exit(f"semua klip harus {W}x{H}. Jalankan edit_pov.py pada tiap klip dulu.")
     if len({i[2] for i in infos}) != 1:
         sys.exit("semua klip harus sama: semuanya beraudio atau semuanya tanpa audio")
-    if any(i[0] <= 2 * xdur for i in infos):
+    if transition != "potong" and any(i[0] <= 2 * xdur for i in infos):
         sys.exit(f"tiap klip harus lebih panjang dari {2 * xdur} detik")
     audio = infos[0][2]
     if transition == "potong":
@@ -259,6 +261,7 @@ def selftest():
     assert "setpts" in build_vf(ramp=(1, 2, 2.0)) and build_af((0, 2, 2.0), total=2).count("atrim") == 1
     assert "between(t,3.5,6)" in build_vf(font="f.ttf", akhir=("a.txt", 3.5, 6)) and "a.txt" not in build_vf()
     assert "highpass=f=110" in build_af(angin=True) and "highpass" not in build_af()
+    assert "highpass=f=110" in build_af((0, 2, 2.0), total=2, angin=True) and "highpass" not in build_af((0, 2, 2.0), total=2)
     assert parse_ramp("3-6:2.0") == (3.0, 6.0, 2.0) and parse_zoom("0-4:1.2") == (0.0, 4.0, 1.2)
     assert "eval=frame" in build_vf(zoom=(0, 2, 1.2)) and LOOKS["hangat"] in build_vf(look="hangat")
     for bad in ("0-4:1.01", "0-4:2", "4-0:1.2"):
@@ -269,6 +272,8 @@ def selftest():
         raise AssertionError(bad)
     assert max(map(len, wrap_hook("Turunan ini selalu bikin deg-degan semua orang").split("\n"))) <= 20
     assert wrap_hook("Road bike pakai sandal|di jalan basah.") == "Road bike pakai sandal\ndi jalan basah."
+    assert wrap_hook("a||b") == "a\nb" and wrap_hook("|x") == "x"
+    assert max(map(len, wrap_hook("Sandalnya masih nempel|Jangan ditiru sama sekali ya", gaya="bersih").split("\n"))) <= 28
     assert wrap_hook("Gowes road bike|pakai sandal.|Hujan pula.") == "Gowes road bike\npakai sandal.\nHujan pula."
     for bad in ("3-6:3", "6-3:1", "x", "-1-2:1"):
         try:
@@ -311,6 +316,17 @@ def selftest():
             uv[name] = avg_uv(o)
         assert uv["hangat"][1] > uv[None][1] + 2 and uv["hangat"][0] < uv[None][0] - 2, uv
         assert uv["sejuk"][0] > uv[None][0] + 2 and uv["sejuk"][1] < uv[None][1] - 2, uv
+        a_base, a_end = td / "a_base.mp4", td / "a_end.mp4"  # --akhir: awal klip identik, frame terakhir berbeda (teks tampil)
+        edit(src, a_base, start=0.0, dur=4)
+        edit(src, a_end, start=0.0, dur=4, akhir="Teks penutup tes")
+        q0, q1 = frame_psnr(a_base, a_end, 0), frame_psnr(a_base, a_end, 115)
+        assert q0 > 50 and q1 < 40, f"--akhir: awal {q0} dB (harus identik), akhir {q1} dB (harus beda)"
+        try:  # hook dan akhir bertumpuk pada klip pendek
+            edit(src, td / "ovl.mp4", start=0.0, dur=3, hook="Satu", akhir="Dua")
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError("hook dan akhir pada klip pendek harus ditolak")
         zbase, zoom_out = td / "zbase.mp4", td / "zoom.mp4"  # zoom harus benar-benar mengubah gambar, dan mulai dari 1.0x
         edit(src, zbase, start=0.0, dur=2)
         edit(src, zoom_out, start=0.0, dur=2, zoom=(0.0, 1.5, 1.3))
@@ -363,8 +379,8 @@ def main():
             ap.error("--join butuh --out")
         if a.src:
             ap.error("--join tidak dipakai bersama berkas tunggal")
-        if any((a.look, a.zoom, a.ramp, a.hook, a.stabilize, a.start is not None, a.dur is not None)):
-            ap.error("--join hanya menyambung klip hasil edit_pov.py. Opsi edit (--look, --zoom, --ramp, --hook, --stabilize, --start, --dur) dipakai pada tiap klip sebelum disambung.")
+        if any((a.look, a.zoom, a.ramp, a.hook, a.akhir, a.angin, a.hook_gaya != "kotak", a.stabilize, a.start is not None, a.dur is not None)):
+            ap.error("--join hanya menyambung klip hasil edit_pov.py. Opsi edit (--look, --zoom, --ramp, --hook, --hook-gaya, --akhir, --angin, --stabilize, --start, --dur) dipakai pada tiap klip sebelum disambung.")
         out = Path(a.out)
         if out.resolve() in {Path(c).resolve() for c in a.join}:
             sys.exit("keluaran tidak boleh menimpa sumber")
