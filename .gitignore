@@ -5,6 +5,7 @@ test/
 *.mp4
 *.wav
 *.ts
+!studio/remotion/**/*.ts
 !docs/*.mp4
 
 # agensi
@@ -27,3 +28,4 @@ kantor/.vite/
 
 # hasil laporan harian
 laporan/
+studio/remotion/out/

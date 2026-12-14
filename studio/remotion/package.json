@@ -1,0 +1,25 @@
+{
+  "name": "hyung-homies-remotion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hyung Homies vertical shorts rendered with Remotion: one rig, code-drawn sets, no image models.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts --port 3430",
+    "typecheck": "tsc --noEmit",
+    "board": "remotion still src/index.ts QueueBoard out/board.png",
+    "render": "remotion render src/index.ts Queue out/the-last-honest-queue-v2.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.530",
+    "@remotion/fonts": "4.0.530",
+    "@remotion/google-fonts": "4.0.530",
+    "@remotion/renderer": "4.0.530",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.530"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.8.2"
+  }
+}

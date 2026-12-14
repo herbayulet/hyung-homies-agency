@@ -1,0 +1,28 @@
+{
+  "slug": "duitnya-jatuh",
+  "title": "DUITNYA JATUH",
+  "fps": 30,
+  "total": 900,
+  "segments": [
+    { "shot": "S1", "a": 0, "b": 150, "t0": 0, "t1": 150 },
+    { "shot": "S2", "a": 150, "b": 240, "t0": 0, "t1": 90 },
+    { "shot": "S3", "a": 240, "b": 360, "t0": 0, "t1": 120, "line": "Mas, duitnya jatuh." },
+    { "shot": "S4", "a": 360, "b": 480, "t0": 0, "t1": 120, "line": "Hah?" },
+    { "shot": "S5", "a": 480, "b": 570, "t0": 0, "t1": 90 },
+    { "shot": "S6", "a": 570, "b": 660, "t0": 0, "t1": 90, "line": "Gampang." },
+    { "shot": "S7", "a": 660, "b": 810, "t0": 0, "t1": 150, "line": "Duitnya nggak jatuh. / Karcis?" },
+    { "shot": "S8", "a": 810, "b": 900, "t0": 0, "t1": 90 }
+  ],
+  "shots": [
+    { "id": "S1", "size": "wide", "key": 24, "len": 150, "first": 0, "note": "hook" },
+    { "id": "S2", "size": "wide", "key": 60, "len": 90, "first": 150, "note": "bus arrives" },
+    { "id": "S3", "size": "medium", "key": 60, "len": 120, "first": 240, "line": "Mas, duitnya jatuh." },
+    { "id": "S4", "size": "medium", "key": 60, "len": 120, "first": 360, "line": "Hah?" },
+    { "id": "S5", "size": "medium", "key": 50, "len": 90, "first": 480, "note": "bus leaves, coin" },
+    { "id": "S6", "size": "close", "key": 40, "len": 90, "first": 570, "line": "Gampang." },
+    { "id": "S7", "size": "close", "key": 80, "len": 150, "first": 660, "line": "Duitnya nggak jatuh. / Karcis?" },
+    { "id": "S8", "size": "end card", "key": 50, "len": 90, "first": 810 }
+  ],
+  "fx": [],
+  "audio": { "voice": "audio/v3/mix.wav", "voiceVol": 1 }
+}

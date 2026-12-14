@@ -1,0 +1,28 @@
+{
+  "slug": "the-last-honest-queue",
+  "title": "THE LAST HONEST QUEUE",
+  "fps": 30,
+  "total": 900,
+  "segments": [
+    { "shot": "S1", "a": 0, "b": 45, "t0": 0, "t1": 45 },
+    { "shot": "S2", "a": 45, "b": 175, "t0": 0, "t1": 130, "line": "This is the line for the 9:15." },
+    { "shot": "S3", "a": 175, "b": 255, "t0": 0, "t1": 80, "line": "There is no 9:15." },
+    { "shot": "S4", "a": 255, "b": 330, "t0": 0, "t1": 75 },
+    { "shot": "S5", "a": 330, "b": 450, "t0": 0, "t1": 120, "line": "I was here first." },
+    { "shot": "S6", "a": 450, "b": 570, "t0": 0, "t1": 120, "line": "Then why is your shadow last?" },
+    { "shot": "S7", "a": 570, "b": 765, "t0": 0, "t1": 195, "line": "Name? I think you know." },
+    { "shot": "S8", "a": 765, "b": 900, "t0": 0, "t1": 135 }
+  ],
+  "shots": [
+    { "id": "S1", "size": "wide", "key": 24, "len": 45, "first": 0, "note": "hook: everyone in this queue is lying" },
+    { "id": "S2", "size": "medium", "key": 60, "len": 130, "first": 45, "line": "This is the line for the 9:15." },
+    { "id": "S3", "size": "close", "key": 44, "len": 80, "first": 175, "line": "There is no 9:15." },
+    { "id": "S4", "size": "insert", "key": 40, "len": 75, "first": 255, "note": "clock with no hands" },
+    { "id": "S5", "size": "medium wide", "key": 40, "len": 120, "first": 330, "line": "I was here first." },
+    { "id": "S6", "size": "low medium", "key": 50, "len": 120, "first": 450, "line": "Then why is your shadow last?" },
+    { "id": "S7", "size": "medium", "key": 96, "len": 195, "first": 570, "line": "Name? / I think you know." },
+    { "id": "S8", "size": "end card", "key": 60, "len": 135, "first": 765, "note": "small lies make long queues" }
+  ],
+  "fx": [],
+  "audio": { "voice": "audio/mix.wav", "voiceVol": 1 }
+}
