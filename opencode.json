@@ -46,12 +46,24 @@
     }
   ],
   "mcp": {
-    "tokensave": {
-      "type": "local",
-      "command": [
-        "/home/herbayulet/.local/bin/tokensave",
-        "serve"
-      ]
+    "servers": {
+      "tokensave": {
+        "type": "local",
+        "command": [
+          "/home/herbayulet/.local/bin/tokensave",
+          "serve"
+        ]
+      },
+      "canva": {
+        "type": "remote",
+        "url": "https://api.canva.com/connect/v1/mcp",
+        "oauth": {
+          "client_id": "{env:CANVA_CLIENT_ID}",
+          "client_secret": "{env:CANVA_CLIENT_SECRET}",
+          "redirect_uri": "http://127.0.0.1:19876/callback",
+          "callback_port": 19876
+        }
+      }
     }
   }
 }

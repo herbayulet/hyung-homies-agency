@@ -46,7 +46,8 @@ def convert(text, slug="x"):
     if "edit" in allowed:  # agents may change code, never the rules that bind them
         rules += [("edit", p) for p in (
             "agents/*.md", "skills/agency/references/**", "skills/agency/SKILL.md",
-            "scripts/gerbang.py", "deploy/**", ".gitignore")]
+            "scripts/gerbang.py", "deploy/**", ".gitignore",
+            "jobs/studio/studio.db", "jobs/studio/studio.json", "opencode.json")]
     permissions = "".join(f"  - action: {a}\n    resource: \"{r}\"\n    effect: deny\n" for a, r in rules)
     body = m[2].replace("${CLAUDE_PLUGIN_ROOT}/", "").replace("${CLAUDE_PLUGIN_ROOT}", ".")  # paths become repo-root relative
     return (f'---\ndescription: "{desc}"\nmode: subagent\nmodel: {model_for(slug)}\n'
@@ -74,6 +75,8 @@ def selftest():
     assert "mode: subagent" in s and "see skills/y" in s and "CLAUDE_PLUGIN_ROOT" not in s
     assert "effect: edit" not in convert('---\ndescription: d\ntools: Write, Edit\n---\n')
     assert 'action: edit\n    resource: "agents/*.md"\n    effect: deny' in convert('---\ndescription: d\ntools: Write\n---\n')
+    assert 'resource: "jobs/studio/studio.db"' in convert('---\ndescription: d\ntools: Write\n---\n')
+    assert 'resource: "opencode.json"' in convert('---\ndescription: d\ntools: Write\n---\n')
     assert "model: opencode-go/deepseek-v4.1-flash" in convert('---\ndescription: d\ntools: Read\n---\n', "ceo")
     assert "model: opencode-go/deepseek-v4.1-flash" in convert('---\ndescription: d\ntools: Read\n---\n', "copywriter")
     assert 'description: "x\\\\d"' in convert('---\ndescription: "x\\d"\ntools: Read\n---\n')

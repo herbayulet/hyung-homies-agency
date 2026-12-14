@@ -109,7 +109,7 @@ Kalau pertanyaan struktural tidak terjawab tool, query SQLite `.tokensave/tokens
 
 ## Konten sepeda (serah terima 2026-12-11)
 
-- Footage: `jobs/sepeda-uji-1/mentah/IMG_9862.MOV` (gitignored). Hasil terbaru: `hasil/reels-5.mp4`, `story-3.mp4`, `foto-2.jpg`. Catatan edit dan copy ada di `jobs/sepeda-uji-1/agency/`.
+- Footage: job `sepeda-uji-1` sudah dihapus 2026-12-11 atas permintaan pemilik, termasuk mentah, hasil, dan catatan agency. Menunggu footage baru dari pemilik.
 - Render: `python3 -I scripts/edit_pov.py` (ffmpeg, tanpa model, tanpa token). Opsi ada di `skills/edit-pov-sepeda/SKILL.md`. Resep terbaik sejauh ini: tanpa ramp, zoom, grade; `--angin`; potong keras; teks gaya bersih; payoff lewat `--akhir`.
 - Nilai pemilik untuk versi efek: C-. Penyebab: efek terlihat buatan AI, hook cuma label, bahasa baku, ending memakai footage yang sama dari awal. Urutan klip harus maju (kronologis).
 - Bahasa sepeda: Indonesia santai (lihat `skills/hook-pov-sepeda/SKILL.md`). Jangan mengarang kejadian yang tidak ada di footage.
