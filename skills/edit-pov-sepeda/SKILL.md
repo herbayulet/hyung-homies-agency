@@ -21,7 +21,9 @@ Pasangan skill ini: `hook-pov-sepeda` (pola hook dan gaya editan), dan butir 3a 
 4. **Speed ramp dan transisi (Jalur A, ffmpeg, sudah ada).**
    - Speed ramp: tambahkan `--ramp S-E:F` di langkah 3. Detik S sampai E (setelah dipotong) diputar dengan kecepatan F, 0.5 sampai 2.0. Audio ikut lewat `atempo`.
    - Transisi: `python3 scripts/edit_pov.py --join a.mp4 b.mp4 [c.mp4] --transition fade --xdur 0.5 --out x.mp4`. Transisi yang tersedia: fade, fadeblack, dissolve, wipeleft, wiperight, slideleft, slideright, circleopen, zoomin. Tiap klip harus sudah hasil `edit_pov.py` (1080x1920) dan lebih panjang dari 2 kali `--xdur`.
-   - Filter warna dan keyframe belum ada di skrip. Jalur A berikutnya: `eq`, `curves`, `lut3d`, `zoompan`. Sampai itu ada, jangan menulis di `edit.md` bahwa filter warna atau keyframe sudah diterapkan. Tulis `diblokir`.
+   - Warna: `--look hangat|sejuk|kontras|sinematik`. Empat preset saja, diterapkan sebelum teks hook supaya teks tidak berubah warna. Belum dinilai pada footage sepeda asli, jadi lihat framenya sebelum memakainya. Look khusus lewat file LUT belum ada.
+   - Dorongan kamera pelan: `--zoom S-E:Z`, dari 1.0x ke Zx (1.05 sampai 1.5) antara detik S dan E hasil akhir (setelah ramp), dengan ease. Ini dorongan masuk saja, bukan keyframe umum. Kehalusan geraknya belum diuji pada video bergerak, hanya pada frame diam.
+   - Keyframe umum (posisi, rotasi, opacity per waktu) belum ada. Tulis `diblokir`, jangan `selesai`.
    - Jalur B, Concat lewat MCP, tertahan sampai ada isolasi (lihat `docs/catatan/REVIEW-CONCAT.md`) dan tabel izin diubah pemilik.
 5. **Finishing.** `python3 scripts/check.py <mp4>` (1080x1920, durasi, loudness). Ekstrak frame pada detik 0, 1, 3, dan akhir untuk bukti QC.
 6. **QC.** `creative-director` memeriksa, termasuk butir 3a. `TOLAK` adalah veto, maksimal dua putaran perbaikan.

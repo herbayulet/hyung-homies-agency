@@ -45,3 +45,21 @@ Yang dihindari, sama seperti `hook-writer`: "wait for it", "you won't believe th
 ## Uji
 
 Satu variabel per uji (hook, jam posting, atau durasi). Catat tiap posting di `scoreboard.csv` dengan kolom `test_name`. `data-analyst` membaca hasilnya setelah 20 posting, dan sebelum itu hanya mencatat pengamatan.
+
+## Suara tulisan (bahasa Indonesia santai)
+
+Pemilik menilai teks versi baku terlihat seperti dibuat AI. Tulis seperti orang yang gowes dan merekam sendiri.
+
+- Kata sehari-hari: pake, sendal jepit, nggak, sih, tuh, ya. Hindari "merupakan", "menjadi", "sebuah", kalimat pasif panjang, dan penutup rapi yang mengulang isi.
+- Tanpa em dash, tanpa kata stok AI, satu ajakan (CTA) per caption, paling banyak satu emoji.
+- Jangan mengarang alasan atau kejadian: tidak ada "lupa bawa sepatu", "hujan dari pagi", atau nama tempat kalau tidak terlihat di klip. Yang boleh hanya yang terlihat atau didengar di footage.
+- Hook lucu atau pertanyaan harus dijawab klip, biasanya di teks penutup (`--akhir`).
+- Contoh yang lolos: hook "Road bike pake sendal jepit di jalan basah. Aman nggak tuh?", penutup "Aman sih, sendalnya nempel. Jangan ditiru ya."
+- Aturan humanizer di konfigurasi OpenCode (`~/.config/opencode/rules/humanizer.md`) berlaku di sini, kecuali baris "teks publik untuk hyung-homies-agency dalam bahasa Inggris", yang diganti keputusan bahasa di `keputusan/2026-12-10-konten-sepeda-dan-bahasa.md`.
+
+## Suara dan musik di video
+
+- Bawaan: suara asli footage (ban dan hujan, angin dibuang dengan `--angin`). Aman dari klaim hak cipta.
+- Jangan membakar lagu populer ke dalam berkas video. Risikonya muted, klaim, atau Page kehilangan hak monetisasi.
+- Kalau mau musik: tambahkan di aplikasi Facebook dari koleksi suara resmi Meta (cek langsung di aplikasi apa yang tersedia untuk Page), dengan volume rendah supaya suara asli tetap terdengar. Tulis sumber lagu di `qc.md`.
+- Tanpa sumber yang bisa ditunjukkan, butir musik di QC 3a berstatus `diblokir`.
