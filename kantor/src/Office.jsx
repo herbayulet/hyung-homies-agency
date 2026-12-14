@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AGENTS, ROOMS } from "./agents.js";
 import { WORLD, draw, makeCamera, makePlayer, movePlayer, nearestAgent, updateCamera } from "./iso.js";
 import { makeSim, step } from "./sim.js";
+import Studio from "./Studio.jsx";
 
 const MOVE = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
 const panel = { position: "absolute", background: "#f2e8d5", color: "#221c18", border: "2px solid #221c18", borderRadius: 3 };
@@ -11,8 +12,14 @@ export default function Office() {
   const [live, setLive] = useState(null);
   const [near, setNear] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const studioButton = useRef(null);
   const liveRef = useRef(null), nearRef = useRef(null), selRef = useRef(null);
   liveRef.current = live; selRef.current = selected;
+  const closeStudio = () => {
+    setStudioOpen(false);
+    requestAnimationFrame(() => studioButton.current?.focus());
+  };
 
   useEffect(() => {
     const canvas = ref.current, parent = wrap.current;
@@ -45,7 +52,7 @@ export default function Office() {
         const a = nearestAgent(player);
         setSelected(a ? (selRef.current === a.id ? null : a.id) : null);
       }
-      if (k === "escape") setSelected(null);
+       if (k === "escape") { setSelected(null); closeStudio(); }
     };
     const onUp = (e) => keys.delete(e.key.toLowerCase());
     window.addEventListener("keydown", onKey);
@@ -94,15 +101,26 @@ export default function Office() {
   return (
     <div ref={wrap} style={{ position: "fixed", inset: 0, overflow: "hidden", background: "#f3ede1", fontFamily: "'DejaVu Sans', Verdana, sans-serif" }}>
       <canvas ref={ref} role="img"
-        aria-label="Kantor isometrik: 21 agen di empat ruang, komisaris berjalan dengan WASD"
+        aria-label="Kantor isometrik: 24 agen di empat ruang, komisaris berjalan dengan WASD"
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", imageRendering: "pixelated" }} />
 
-      <div style={{ ...panel, left: 16, top: 14, padding: "6px 10px", pointerEvents: "none", display: "flex", gap: 9, alignItems: "flex-start" }}>
+      <div style={{ ...panel, left: 16, top: 14, padding: "6px 10px", display: "flex", gap: 9, alignItems: "center" }}>
         <span style={{ width: 9, height: 9, background: "#e24e2a", marginTop: 3 }} />
         <div>
           <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.02em" }}>HYUNG HOMIES</div>
           <div style={{ fontSize: 10, color: "#6b6255" }}>Kantor virtual</div>
         </div>
+        <button
+          ref={studioButton}
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={studioOpen}
+          aria-controls={studioOpen ? "studio-dialog" : undefined}
+          onClick={() => setStudioOpen(true)}
+          style={{ ...panel, position: "static", minWidth: 44, minHeight: 44, padding: "6px 9px", font: "inherit", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+        >
+          Studio
+        </button>
       </div>
 
       <div style={{ ...panel, right: 16, top: 14, padding: "5px 9px", fontSize: 11, display: "flex", gap: 7, alignItems: "center", pointerEvents: "none" }}>
@@ -134,6 +152,7 @@ export default function Office() {
           </button>
         </aside>
       )}
+      {studioOpen && <Studio onClose={closeStudio} />}
     </div>
   );
 }

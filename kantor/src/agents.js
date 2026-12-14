@@ -6,7 +6,7 @@ export const MAP = { w: 30, h: 26 };
 export const ROOMS = [
   { id: "direksi", title: "Direksi", x: 2, y: 2, w: 9, h: 6, floor: "#efe3cd", alt: "#ece0ca", rug: "#dcc6a8" },
   { id: "tech", title: "Tech", x: 13, y: 2, w: 12, h: 8, floor: "#e4e0d3", alt: "#e0dccd", rug: "#bcc7bb" },
-  { id: "ops", title: "Operasional", x: 2, y: 11, w: 14, h: 11, floor: "#e9dcc2", alt: "#e6d7bb", rug: "#d9b79f" },
+  { id: "ops", title: "Operasional", x: 2, y: 11, w: 14, h: 13, floor: "#e9dcc2", alt: "#e6d7bb", rug: "#d9b79f" },
   { id: "owner", title: "Pemilik", x: 18, y: 11, w: 11, h: 11, floor: "#efded4", alt: "#ecd7cc", rug: "#e0b0a2" },
 ];
 
@@ -36,6 +36,9 @@ export const AGENTS = [
   seat("social-media-specialist", "Social", 11, 18, "ops"),
   seat("data-analyst", "Data", 3, 21, "ops"),
   seat("video-editor", "Video", 7, 21, "ops"),
+  seat("idea-researcher", "Idea|Research", 11, 21, "ops"),
+  seat("script-writer", "Script|Writer", 3, 23, "ops"),
+  seat("story-analyst", "Story|Analyst", 7, 23, "ops"),
 ];
 
 // Meja komisaris. Pemain mulai di lorong tengah, bukan di meja.

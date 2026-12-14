@@ -2,7 +2,7 @@
 
 usage: python kantor.py event <agent-id> start|stop     append one event (agent-id = file name in agents/)
        python kantor.py status                          print who is working now (JSON)
-       python kantor.py serve [--port 8765]             serve kantor/dist and /status.json on 127.0.0.1
+       python kantor.py serve [--port 8765]             serve kantor/dist and JSON endpoints on 127.0.0.1
        python kantor.py --selftest
 Events: jobs/kantor-events.jsonl, one JSON line {t, agent, state}. Override with --file.
 An agent counts as working only if its last event is `start` and younger than TTL.
@@ -52,31 +52,56 @@ def status(path):
     return compute(read_events(path), agent_ids(), time.time())
 
 
-def serve(path, port):
-    dist = ROOT / "kantor" / "dist"
-    if not dist.is_dir():
-        sys.exit("kantor/dist missing: run `npm run build` in kantor/ first")
+def empty_studio():
+    return {"generated_at": None, "project": None, "ideas": [], "scripts": [], "scores": [], "events": []}
 
+
+
+def studio_payload(path):
+    p = Path(path)
+    if not p.exists():
+        return empty_studio()
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return empty_studio()
+    return data if isinstance(data, dict) else empty_studio()
+
+
+def make_handler(dist, path, studio_path, port):
     class H(SimpleHTTPRequestHandler):
         def __init__(self, *a, **k):
             super().__init__(*a, directory=str(dist), **k)
 
         def do_GET(self):
             if self.headers.get("Host", "") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
-                self.send_error(403)  # blocks DNS rebinding: a web page cannot read status via another hostname
+                self.send_error(403)  # blocks DNS rebinding: a web page cannot read JSON via another hostname
                 return
-            if self.path.split("?")[0] == "/status.json":
+            endpoint = self.path.split("?")[0]
+            if endpoint == "/status.json":
                 body = json.dumps(status(path)).encode()
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Cache-Control", "no-store")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
+            elif endpoint == "/studio.json":
+                body = json.dumps(studio_payload(studio_path), ensure_ascii=False).encode()
             else:
                 super().do_GET()
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
 
-    srv = ThreadingHTTPServer(("127.0.0.1", port), H)  # loopback only, never 0.0.0.0
+    return H
+
+
+def serve(path, port):
+    dist = ROOT / "kantor" / "dist"
+    if not dist.is_dir():
+        sys.exit("kantor/dist missing: run `npm run build` in kantor/ first")
+    studio_path = ROOT / "jobs" / "studio" / "studio.json"
+    handler = make_handler(dist, path, studio_path, port)
+    srv = ThreadingHTTPServer(("127.0.0.1", port), handler)  # loopback only, never 0.0.0.0
     print(f"http://127.0.0.1:{port}")
     srv.serve_forever()
 
@@ -92,6 +117,7 @@ def selftest():
     assert compute(bad, ids, 100) == {"a": False, "b": False, "c": False}, "malformed or future events are idle"
     assert compute([], ids, 0) == {"a": False, "b": False, "c": False}
     assert "ceo" in agent_ids()
+    assert empty_studio()["generated_at"] is None
     print("kantor selftest ok")
 
 
